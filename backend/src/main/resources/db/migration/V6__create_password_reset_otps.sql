@@ -1,0 +1,14 @@
+CREATE TABLE password_reset_otps
+(
+    id BIGSERIAL PRIMARY KEY,
+
+    email VARCHAR(255) NOT NULL UNIQUE,
+
+    otp VARCHAR(255) NOT NULL,
+
+    expires_at TIMESTAMP NOT NULL,
+
+    verified BOOLEAN NOT NULL DEFAULT FALSE,
+
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

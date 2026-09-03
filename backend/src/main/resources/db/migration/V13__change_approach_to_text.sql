@@ -1,0 +1,2 @@
+ALTER TABLE problems
+ALTER COLUMN approach TYPE TEXT;

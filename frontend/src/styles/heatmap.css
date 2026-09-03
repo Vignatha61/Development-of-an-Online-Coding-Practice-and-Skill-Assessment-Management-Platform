@@ -1,0 +1,2500 @@
+
+/* =========================================================
+   CODEVIGNEXA
+   HEATMAP + LANGUAGE USAGE
+   LIGHT + DARK MODE
+   ========================================================= */
+
+
+/* =========================================================
+   THEME VARIABLES
+   ========================================================= */
+
+.heatmap-card,
+.language-usage-card {
+
+    --hm-text-primary: #0f172a;
+    --hm-text-secondary: #64748b;
+    --hm-text-muted: #94a3b8;
+    --hm-border: #dbe4ef;
+    --hm-border-soft: #eef2f7;
+
+    --hm-card-bg: #ffffff;
+    --hm-soft-bg: #f8fafc;
+    --hm-soft-blue: #f8fbff;
+
+    --hm-button-bg: #ffffff;
+    --hm-button-text: #334155;
+
+    --hm-blue: #2563eb;
+    --hm-blue-dark: #1d4ed8;
+    --hm-blue-soft: #eff6ff;
+    --hm-blue-border: #dbeafe;
+
+    --hm-shadow:
+        0 10px 30px
+        rgba(
+            15,
+            23,
+            42,
+            0.05
+        );
+
+    --hm-donut-hole: #ffffff;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+
+/* =========================================================
+   DARK MODE VARIABLES
+
+   Supports:
+   html.dark
+   body.dark
+   .dark
+   data-theme="dark"
+   ========================================================= */
+
+html.dark .heatmap-card,
+html.dark .language-usage-card,
+
+body.dark .heatmap-card,
+body.dark .language-usage-card,
+
+.dark .heatmap-card,
+.dark .language-usage-card,
+
+[data-theme="dark"] .heatmap-card,
+[data-theme="dark"] .language-usage-card {
+
+    --hm-text-primary: #f8fafc;
+    --hm-text-secondary: #a8b3c4;
+    --hm-text-muted: #718096;
+
+    --hm-border: #263449;
+    --hm-border-soft: #202d40;
+
+    --hm-card-bg: #111827;
+    --hm-soft-bg: #151f2e;
+    --hm-soft-blue: #142033;
+
+    --hm-button-bg: #172235;
+    --hm-button-text: #dbe7f5;
+
+    --hm-blue: #60a5fa;
+    --hm-blue-dark: #3b82f6;
+    --hm-blue-soft: #172b49;
+    --hm-blue-border: #244a78;
+
+    --hm-shadow:
+        0 12px 35px
+        rgba(
+            0,
+            0,
+            0,
+            0.22
+        );
+
+    --hm-donut-hole: #111827;
+}
+
+
+/* =========================================================
+   HEATMAP CARD
+   ========================================================= */
+
+.heatmap-card {
+
+    width: 100%;
+
+    margin-top: 28px;
+
+    overflow: hidden;
+
+    color:
+        var(--hm-text-primary);
+
+}
+
+
+/* =========================================================
+   HEATMAP HEADER
+   ========================================================= */
+
+.heatmap-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 22px;
+
+}
+
+
+.heatmap-header h2 {
+
+    margin:
+        6px
+        0
+        0;
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        24px;
+
+    font-weight:
+        800;
+
+}
+
+
+.heatmap-subtitle {
+
+    margin:
+        6px
+        0
+        0;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        13px;
+
+}
+
+
+/* =========================================================
+   YEAR CONTROLS
+   ========================================================= */
+
+.heatmap-year-controls {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+
+.heatmap-year-controls strong {
+
+    min-width:
+        54px;
+
+    text-align:
+        center;
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        17px;
+
+    font-weight:
+        800;
+
+}
+
+
+.heatmap-year-button {
+
+    width:
+        36px;
+
+    height:
+        36px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border:
+        1px solid
+        var(--hm-border);
+
+    border-radius:
+        10px;
+
+    background:
+        var(--hm-button-bg);
+
+    color:
+        var(--hm-button-text);
+
+    font-size:
+        16px;
+
+    font-weight:
+        700;
+
+    cursor:
+        pointer;
+
+    transition:
+        transform 0.18s ease,
+        background 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        color 0.18s ease;
+
+}
+
+
+.heatmap-year-button:hover:not(:disabled) {
+
+    transform:
+        translateY(-2px);
+
+    background:
+        var(--hm-soft-blue);
+
+    border-color:
+        #60a5fa;
+
+    color:
+        var(--hm-blue);
+
+    box-shadow:
+        0 4px 14px
+        rgba(
+            37,
+            99,
+            235,
+            0.14
+        );
+
+}
+
+
+.heatmap-year-button:disabled {
+
+    opacity:
+        0.35;
+
+    cursor:
+        not-allowed;
+
+}
+
+
+/* =========================================================
+   HEATMAP SUMMARY
+   ========================================================= */
+
+.heatmap-summary {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    gap:
+        14px;
+
+    margin-bottom:
+        24px;
+
+}
+
+
+.heatmap-summary-card {
+
+    padding:
+        16px
+        18px;
+
+    border:
+        1px solid
+        var(--hm-border);
+
+    border-radius:
+        14px;
+
+    background:
+        var(--hm-soft-blue);
+
+    box-shadow:
+        0 5px 18px
+        rgba(
+            15,
+            23,
+            42,
+            0.025
+        );
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        transform 0.18s ease,
+        box-shadow 0.18s ease;
+
+}
+
+
+.heatmap-summary-card:hover {
+
+    transform:
+        translateY(-2px);
+
+    box-shadow:
+        0 9px 24px
+        rgba(
+            15,
+            23,
+            42,
+            0.07
+        );
+
+}
+
+
+.heatmap-summary-card span {
+
+    display:
+        block;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        11px;
+
+    font-weight:
+        700;
+
+    text-transform:
+        uppercase;
+
+    letter-spacing:
+        0.06em;
+
+}
+
+
+.heatmap-summary-card strong {
+
+    display:
+        block;
+
+    margin-top:
+        6px;
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        25px;
+
+    font-weight:
+        850;
+
+}
+
+
+.heatmap-summary-card small {
+
+    display:
+        block;
+
+    margin-top:
+        3px;
+
+    color:
+        var(--hm-text-muted);
+
+    font-size:
+        11px;
+
+}
+
+
+/* =========================================================
+   HEATMAP CONTAINER
+   ========================================================= */
+
+.heatmap-container {
+
+    width:
+        100%;
+
+}
+
+
+/* =========================================================
+   MONTH HEADER
+   ========================================================= */
+
+.heatmap-month-header {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        42px
+        minmax(
+            0,
+            1fr
+        );
+
+    column-gap:
+        8px;
+
+    width:
+        100%;
+
+    height:
+        25px;
+
+}
+
+
+.heatmap-weekday-spacer {
+
+    width:
+        42px;
+
+}
+
+
+.heatmap-month-track {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            53,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    column-gap:
+        4px;
+
+    width:
+        100%;
+
+    height:
+        25px;
+
+}
+
+
+.heatmap-month-label {
+
+    min-width:
+        0;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        3px;
+
+    white-space:
+        nowrap;
+
+    overflow:
+        visible;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        10px;
+
+    font-weight:
+        800;
+
+}
+
+
+.heatmap-month-label small {
+
+    color:
+        var(--hm-text-muted);
+
+    font-size:
+        8px;
+
+    font-weight:
+        700;
+
+}
+
+
+/* =========================================================
+   MAIN GRID
+   ========================================================= */
+
+.heatmap-main {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        42px
+        minmax(
+            0,
+            1fr
+        );
+
+    column-gap:
+        8px;
+
+    width:
+        100%;
+
+}
+
+
+/* =========================================================
+   WEEKDAY LABELS
+   ========================================================= */
+
+.heatmap-weekday-labels {
+
+    display:
+        grid;
+
+    grid-template-rows:
+        repeat(
+            7,
+            13px
+        );
+
+    row-gap:
+        4px;
+
+    width:
+        42px;
+
+}
+
+
+.heatmap-weekday-labels span {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    height:
+        13px;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        9px;
+
+    font-weight:
+        700;
+
+    white-space:
+        nowrap;
+
+}
+
+
+/* =========================================================
+   53 WEEK GRID
+   ========================================================= */
+
+.heatmap-grid {
+
+    width:
+        100%;
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            53,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    column-gap:
+        4px;
+
+}
+
+
+.heatmap-week {
+
+    min-width:
+        0;
+
+    display:
+        grid;
+
+    grid-template-rows:
+        repeat(
+            7,
+            13px
+        );
+
+    row-gap:
+        4px;
+
+}
+
+
+/* =========================================================
+   HEATMAP CELLS
+   ========================================================= */
+
+.heatmap-cell {
+
+    width:
+        100%;
+
+    height:
+        13px;
+
+    min-width:
+        0;
+
+    display:
+        block;
+
+    box-sizing:
+        border-box;
+
+    border-radius:
+        3px;
+
+    border:
+        1px solid
+        rgba(
+            30,
+            64,
+            175,
+            0.06
+        );
+
+    transition:
+        transform 0.16s ease,
+        box-shadow 0.16s ease,
+        filter 0.16s ease,
+        border-color 0.2s ease;
+
+    animation:
+        heatmapAppear
+        0.45s
+        ease
+        both;
+
+}
+
+
+/* =========================================================
+   EMPTY CELLS
+   ========================================================= */
+
+.heatmap-cell.empty {
+
+    background:
+        transparent;
+
+    border-color:
+        transparent;
+
+    animation:
+        none;
+
+    pointer-events:
+        none;
+
+}
+
+
+/* =========================================================
+   LIGHT MODE HEAT LEVELS
+   ========================================================= */
+
+.heatmap-cell.level-0 {
+
+    background:
+        #eef3f8;
+
+    border-color:
+        #e1e8f0;
+
+}
+
+
+.heatmap-cell.level-1 {
+
+    background:
+        #dbeafe;
+
+    border-color:
+        #c7dcf9;
+
+}
+
+
+.heatmap-cell.level-2 {
+
+    background:
+        #93c5fd;
+
+    border-color:
+        #7eb5f3;
+
+}
+
+
+.heatmap-cell.level-3 {
+
+    background:
+        #3b82f6;
+
+    border-color:
+        #3278e8;
+
+}
+
+
+.heatmap-cell.level-4 {
+
+    background:
+        #1d4ed8;
+
+    border-color:
+        #1945bd;
+
+    box-shadow:
+        0 1px 5px
+        rgba(
+            29,
+            78,
+            216,
+            0.18
+        );
+
+}
+
+
+/* =========================================================
+   DARK MODE HEAT LEVELS
+   ========================================================= */
+
+html.dark .heatmap-cell.level-0,
+body.dark .heatmap-cell.level-0,
+.dark .heatmap-cell.level-0,
+[data-theme="dark"] .heatmap-cell.level-0 {
+
+    background:
+        #202b3b;
+
+    border-color:
+        #2d3a4d;
+
+}
+
+
+html.dark .heatmap-cell.level-1,
+body.dark .heatmap-cell.level-1,
+.dark .heatmap-cell.level-1,
+[data-theme="dark"] .heatmap-cell.level-1 {
+
+    background:
+        #1d3a61;
+
+    border-color:
+        #285184;
+
+}
+
+
+html.dark .heatmap-cell.level-2,
+body.dark .heatmap-cell.level-2,
+.dark .heatmap-cell.level-2,
+[data-theme="dark"] .heatmap-cell.level-2 {
+
+    background:
+        #24558c;
+
+    border-color:
+        #2f6ba9;
+
+}
+
+
+html.dark .heatmap-cell.level-3,
+body.dark .heatmap-cell.level-3,
+.dark .heatmap-cell.level-3,
+[data-theme="dark"] .heatmap-cell.level-3 {
+
+    background:
+        #2875c7;
+
+    border-color:
+        #3486db;
+
+}
+
+
+html.dark .heatmap-cell.level-4,
+body.dark .heatmap-cell.level-4,
+.dark .heatmap-cell.level-4,
+[data-theme="dark"] .heatmap-cell.level-4 {
+
+    background:
+        #3b82f6;
+
+    border-color:
+        #60a5fa;
+
+    box-shadow:
+        0 1px 8px
+        rgba(
+            59,
+            130,
+            246,
+            0.28
+        );
+
+}
+
+
+/* =========================================================
+   HEATMAP HOVER
+   ========================================================= */
+
+.heatmap-cell:not(.empty):hover {
+
+    transform:
+        scale(1.4);
+
+    position:
+        relative;
+
+    z-index:
+        10;
+
+    filter:
+        brightness(1.08);
+
+    box-shadow:
+        0 4px 12px
+        rgba(
+            30,
+            64,
+            175,
+            0.30
+        );
+
+}
+
+
+/* =========================================================
+   HEATMAP LEGEND
+   ========================================================= */
+
+.heatmap-footer {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        flex-end;
+
+    gap:
+        5px;
+
+    margin-top:
+        16px;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        10px;
+
+    font-weight:
+        600;
+
+}
+
+
+.heatmap-legend-box {
+
+    width:
+        12px;
+
+    height:
+        12px;
+
+    display:
+        inline-block;
+
+    border-radius:
+        3px;
+
+}
+
+
+.heatmap-legend-box.level-0 {
+
+    background:
+        #eef3f8;
+
+}
+
+
+.heatmap-legend-box.level-1 {
+
+    background:
+        #dbeafe;
+
+}
+
+
+.heatmap-legend-box.level-2 {
+
+    background:
+        #93c5fd;
+
+}
+
+
+.heatmap-legend-box.level-3 {
+
+    background:
+        #3b82f6;
+
+}
+
+
+.heatmap-legend-box.level-4 {
+
+    background:
+        #1d4ed8;
+
+}
+
+
+/* =========================================================
+   DARK MODE LEGEND
+   ========================================================= */
+
+html.dark .heatmap-legend-box.level-0,
+body.dark .heatmap-legend-box.level-0,
+.dark .heatmap-legend-box.level-0,
+[data-theme="dark"] .heatmap-legend-box.level-0 {
+
+    background:
+        #202b3b;
+
+}
+
+
+html.dark .heatmap-legend-box.level-1,
+body.dark .heatmap-legend-box.level-1,
+.dark .heatmap-legend-box.level-1,
+[data-theme="dark"] .heatmap-legend-box.level-1 {
+
+    background:
+        #1d3a61;
+
+}
+
+
+html.dark .heatmap-legend-box.level-2,
+body.dark .heatmap-legend-box.level-2,
+.dark .heatmap-legend-box.level-2,
+[data-theme="dark"] .heatmap-legend-box.level-2 {
+
+    background:
+        #24558c;
+
+}
+
+
+html.dark .heatmap-legend-box.level-3,
+body.dark .heatmap-legend-box.level-3,
+.dark .heatmap-legend-box.level-3,
+[data-theme="dark"] .heatmap-legend-box.level-3 {
+
+    background:
+        #2875c7;
+
+}
+
+
+html.dark .heatmap-legend-box.level-4,
+body.dark .heatmap-legend-box.level-4,
+.dark .heatmap-legend-box.level-4,
+[data-theme="dark"] .heatmap-legend-box.level-4 {
+
+    background:
+        #3b82f6;
+
+}
+
+
+/* =========================================================
+   HEATMAP ANIMATION
+   ========================================================= */
+
+@keyframes heatmapAppear {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            scale(
+                0.65
+            );
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            scale(
+                1
+            );
+
+    }
+
+}
+
+
+/* =========================================================
+   LANGUAGE USAGE CARD
+   ========================================================= */
+
+.language-usage-card {
+
+    margin-top:
+        28px;
+
+    overflow:
+        hidden;
+
+    color:
+        var(--hm-text-primary);
+
+}
+
+
+/* =========================================================
+   LANGUAGE HEADER
+   ========================================================= */
+
+.language-usage-subtitle {
+
+    margin:
+        6px
+        0
+        0;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        13px;
+
+}
+
+
+.language-total-pill {
+
+    flex-shrink:
+        0;
+
+    padding:
+        7px
+        12px;
+
+    border-radius:
+        999px;
+
+    background:
+        var(--hm-blue-soft);
+
+    border:
+        1px solid
+        var(--hm-blue-border);
+
+    color:
+        var(--hm-blue);
+
+    font-size:
+        11px;
+
+    font-weight:
+        800;
+
+}
+
+
+/* =========================================================
+   LANGUAGE CONTENT
+   ========================================================= */
+
+.language-usage-content {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        270px
+        minmax(
+            0,
+            1fr
+        );
+
+    gap:
+        42px;
+
+    align-items:
+        center;
+
+    padding-top:
+        8px;
+
+}
+
+
+/* =========================================================
+   DONUT WRAPPER
+   ========================================================= */
+
+.language-donut-wrapper {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    min-height:
+        240px;
+
+}
+
+
+/* =========================================================
+   DONUT
+   ========================================================= */
+
+.language-donut {
+
+    width:
+        210px;
+
+    height:
+        210px;
+
+    position:
+        relative;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        50%;
+
+    box-shadow:
+        0 12px 30px
+        rgba(
+            15,
+            23,
+            42,
+            0.12
+        );
+
+    animation:
+        languageDonutAppear
+        0.7s
+        ease
+        both;
+
+}
+
+
+/* =========================================================
+   DONUT HOLE
+   ========================================================= */
+
+.language-donut::before {
+
+    content:
+        "";
+
+    position:
+        absolute;
+
+    width:
+        142px;
+
+    height:
+        142px;
+
+    border-radius:
+        50%;
+
+    background:
+        var(--hm-donut-hole);
+
+    box-shadow:
+        inset
+        0
+        0
+        0
+        1px
+        rgba(
+            15,
+            23,
+            42,
+            0.07
+        );
+
+}
+
+
+/* =========================================================
+   DARK DONUT HOLE
+   ========================================================= */
+
+html.dark .language-donut::before,
+body.dark .language-donut::before,
+.dark .language-donut::before,
+[data-theme="dark"] .language-donut::before {
+
+    box-shadow:
+        inset
+        0
+        0
+        0
+        1px
+        rgba(
+            255,
+            255,
+            255,
+            0.06
+        );
+
+}
+
+
+/* =========================================================
+   DONUT CENTER
+   ========================================================= */
+
+.language-donut-center {
+
+    position:
+        relative;
+
+    z-index:
+        2;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+}
+
+
+.language-donut-center strong {
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        32px;
+
+    line-height:
+        1;
+
+    font-weight:
+        850;
+
+}
+
+
+.language-donut-center span {
+
+    margin-top:
+        6px;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        11px;
+
+    font-weight:
+        700;
+
+}
+
+
+/* =========================================================
+   LANGUAGE LIST
+   ========================================================= */
+
+.language-list {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        18px;
+
+    min-width:
+        0;
+
+}
+
+
+/* =========================================================
+   LANGUAGE ROW
+   ========================================================= */
+
+.language-row {
+
+    min-width:
+        0;
+
+}
+
+
+.language-row-top {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        16px;
+
+    margin-bottom:
+        8px;
+
+}
+
+
+/* =========================================================
+   LANGUAGE NAME
+   ========================================================= */
+
+.language-name {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        11px;
+
+    min-width:
+        0;
+
+}
+
+
+.language-name > div {
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    gap:
+        2px;
+
+    min-width:
+        0;
+
+}
+
+
+.language-name strong {
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        14px;
+
+    font-weight:
+        800;
+
+}
+
+
+.language-name span {
+
+    color:
+        var(--hm-text-muted);
+
+    font-size:
+        10px;
+
+    font-weight:
+        600;
+
+}
+
+
+/* =========================================================
+   LANGUAGE ICON
+   ========================================================= */
+
+.language-icon {
+
+    width:
+        34px;
+
+    height:
+        34px;
+
+    flex:
+        0
+        0
+        auto;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        9px;
+
+    font-size:
+        11px;
+
+    font-weight:
+        900;
+
+}
+
+
+/* =========================================================
+   LANGUAGE COLORS
+   ========================================================= */
+
+.language-java {
+
+    background:
+        rgba(
+            37,
+            99,
+            235,
+            0.10
+        );
+
+    color:
+        #2563eb;
+
+}
+
+
+.language-python {
+
+    background:
+        rgba(
+            245,
+            158,
+            11,
+            0.12
+        );
+
+    color:
+        #d97706;
+
+}
+
+
+.language-cpp {
+
+    background:
+        rgba(
+            124,
+            58,
+            237,
+            0.10
+        );
+
+    color:
+        #7c3aed;
+
+}
+
+
+.language-javascript {
+
+    background:
+        rgba(
+            14,
+            165,
+            233,
+            0.11
+        );
+
+    color:
+        #0284c7;
+
+}
+
+
+.language-other {
+
+    background:
+        rgba(
+            148,
+            163,
+            184,
+            0.14
+        );
+
+    color:
+        #64748b;
+
+}
+
+
+/* =========================================================
+   DARK MODE LANGUAGE ICONS
+   ========================================================= */
+
+html.dark .language-java,
+body.dark .language-java,
+.dark .language-java,
+[data-theme="dark"] .language-java {
+
+    background:
+        rgba(
+            59,
+            130,
+            246,
+            0.18
+        );
+
+    color:
+        #60a5fa;
+
+}
+
+
+html.dark .language-python,
+body.dark .language-python,
+.dark .language-python,
+[data-theme="dark"] .language-python {
+
+    background:
+        rgba(
+            245,
+            158,
+            11,
+            0.18
+        );
+
+    color:
+        #fbbf24;
+
+}
+
+
+html.dark .language-cpp,
+body.dark .language-cpp,
+.dark .language-cpp,
+[data-theme="dark"] .language-cpp {
+
+    background:
+        rgba(
+            139,
+            92,
+            246,
+            0.18
+        );
+
+    color:
+        #a78bfa;
+
+}
+
+
+html.dark .language-javascript,
+body.dark .language-javascript,
+.dark .language-javascript,
+[data-theme="dark"] .language-javascript {
+
+    background:
+        rgba(
+            14,
+            165,
+            233,
+            0.18
+        );
+
+    color:
+        #38bdf8;
+
+}
+
+
+html.dark .language-other,
+body.dark .language-other,
+.dark .language-other,
+[data-theme="dark"] .language-other {
+
+    background:
+        rgba(
+            148,
+            163,
+            184,
+            0.16
+        );
+
+    color:
+        #a8b3c4;
+
+}
+
+
+/* =========================================================
+   PERCENTAGE
+   ========================================================= */
+
+.language-percentage {
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        15px;
+
+    font-weight:
+        850;
+
+    white-space:
+        nowrap;
+
+}
+
+
+/* =========================================================
+   LANGUAGE PROGRESS TRACK
+   ========================================================= */
+
+.language-progress-track {
+
+    width:
+        100%;
+
+    height:
+        8px;
+
+    border-radius:
+        999px;
+
+    overflow:
+        hidden;
+
+    background:
+        #eef2f7;
+
+}
+
+
+/* =========================================================
+   DARK MODE PROGRESS TRACK
+   ========================================================= */
+
+html.dark .language-progress-track,
+body.dark .language-progress-track,
+.dark .language-progress-track,
+[data-theme="dark"] .language-progress-track {
+
+    background:
+        #263449;
+
+    box-shadow:
+        inset
+        0
+        1px
+        2px
+        rgba(
+            0,
+            0,
+            0,
+            0.18
+        );
+
+}
+
+
+/* =========================================================
+   LANGUAGE PROGRESS FILL
+   ========================================================= */
+
+.language-progress-fill {
+
+    display:
+        block;
+
+    height:
+        100%;
+
+    min-width:
+        3px;
+
+    border-radius:
+        999px;
+
+    transform-origin:
+        left
+        center;
+
+    animation:
+        languageBarAppear
+        0.65s
+        ease
+        both;
+
+}
+
+
+/* =========================================================
+   LANGUAGE BAR COLORS
+   ========================================================= */
+
+.language-fill-0 {
+
+    background:
+        #2563eb;
+
+}
+
+
+.language-fill-1 {
+
+    background:
+        #f59e0b;
+
+}
+
+
+.language-fill-2 {
+
+    background:
+        #7c3aed;
+
+}
+
+
+.language-fill-3 {
+
+    background:
+        #0ea5e9;
+
+}
+
+
+.language-fill-4 {
+
+    background:
+        #94a3b8;
+
+}
+
+
+/* =========================================================
+   DARK MODE LANGUAGE BAR COLORS
+   ========================================================= */
+
+html.dark .language-fill-0,
+body.dark .language-fill-0,
+.dark .language-fill-0,
+[data-theme="dark"] .language-fill-0 {
+
+    background:
+        #60a5fa;
+
+}
+
+
+html.dark .language-fill-1,
+body.dark .language-fill-1,
+.dark .language-fill-1,
+[data-theme="dark"] .language-fill-1 {
+
+    background:
+        #fbbf24;
+
+}
+
+
+html.dark .language-fill-2,
+body.dark .language-fill-2,
+.dark .language-fill-2,
+[data-theme="dark"] .language-fill-2 {
+
+    background:
+        #a78bfa;
+
+}
+
+
+html.dark .language-fill-3,
+body.dark .language-fill-3,
+.dark .language-fill-3,
+[data-theme="dark"] .language-fill-3 {
+
+    background:
+        #38bdf8;
+
+}
+
+
+html.dark .language-fill-4,
+body.dark .language-fill-4,
+.dark .language-fill-4,
+[data-theme="dark"] .language-fill-4 {
+
+    background:
+        #64748b;
+
+}
+
+
+/* =========================================================
+   LANGUAGE BOTTOM INFO
+   ========================================================= */
+
+.language-row-bottom {
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        16px;
+
+    margin-top:
+        6px;
+
+    color:
+        var(--hm-text-muted);
+
+    font-size:
+        10px;
+
+    font-weight:
+        600;
+
+}
+
+
+.language-row-bottom span:last-child {
+
+    color:
+        var(--hm-blue);
+
+}
+
+
+/* =========================================================
+   LANGUAGE EMPTY STATE
+   ========================================================= */
+
+.language-empty {
+
+    min-height:
+        220px;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    text-align:
+        center;
+
+    color:
+        var(--hm-text-secondary);
+
+}
+
+
+.language-empty-icon {
+
+    width:
+        54px;
+
+    height:
+        54px;
+
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    margin-bottom:
+        12px;
+
+    border-radius:
+        50%;
+
+    background:
+        var(--hm-blue-soft);
+
+    color:
+        var(--hm-blue);
+
+    font-size:
+        18px;
+
+    font-weight:
+        900;
+
+}
+
+
+.language-empty h3 {
+
+    margin:
+        0
+        0
+        5px;
+
+    color:
+        var(--hm-text-primary);
+
+    font-size:
+        17px;
+
+    font-weight:
+        800;
+
+}
+
+
+.language-empty p {
+
+    max-width:
+        400px;
+
+    margin:
+        0;
+
+    color:
+        var(--hm-text-secondary);
+
+    font-size:
+        13px;
+
+    line-height:
+        1.6;
+
+}
+
+
+/* =========================================================
+   LANGUAGE ANIMATIONS
+   ========================================================= */
+
+@keyframes languageDonutAppear {
+
+    from {
+
+        opacity:
+            0;
+
+        transform:
+            scale(
+                0.75
+            )
+            rotate(
+                -18deg
+            );
+
+    }
+
+    to {
+
+        opacity:
+            1;
+
+        transform:
+            scale(
+                1
+            )
+            rotate(
+                0deg
+            );
+
+    }
+
+}
+
+
+@keyframes languageBarAppear {
+
+    from {
+
+        transform:
+            scaleX(
+                0
+            );
+
+        opacity:
+            0.3;
+
+    }
+
+    to {
+
+        transform:
+            scaleX(
+                1
+            );
+
+        opacity:
+            1;
+
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (
+    max-width: 900px
+) {
+
+    .heatmap-header {
+
+        flex-direction:
+            column;
+
+    }
+
+
+    .heatmap-year-controls {
+
+        align-self:
+            flex-end;
+
+    }
+
+
+    .language-usage-content {
+
+        grid-template-columns:
+            1fr;
+
+        gap:
+            28px;
+
+    }
+
+
+    .language-donut-wrapper {
+
+        min-height:
+            auto;
+
+    }
+
+}
+
+
+@media (
+    max-width: 700px
+) {
+
+    .heatmap-summary {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .heatmap-main {
+
+        grid-template-columns:
+            34px
+            minmax(
+                0,
+                1fr
+            );
+
+        column-gap:
+            5px;
+
+    }
+
+
+    .heatmap-month-header {
+
+        grid-template-columns:
+            34px
+            minmax(
+                0,
+                1fr
+            );
+
+        column-gap:
+            5px;
+
+    }
+
+
+    .heatmap-weekday-spacer,
+    .heatmap-weekday-labels {
+
+        width:
+            34px;
+
+    }
+
+
+    .heatmap-cell {
+
+        height:
+            9px;
+
+        border-radius:
+            2px;
+
+    }
+
+
+    .heatmap-week {
+
+        grid-template-rows:
+            repeat(
+                7,
+                9px
+            );
+
+        row-gap:
+            3px;
+
+    }
+
+
+    .heatmap-grid,
+    .heatmap-month-track {
+
+        column-gap:
+            2px;
+
+    }
+
+
+    .heatmap-month-label {
+
+        font-size:
+            8px;
+
+    }
+
+
+    .heatmap-month-label small {
+
+        display:
+            none;
+
+    }
+
+
+    .heatmap-weekday-labels {
+
+        grid-template-rows:
+            repeat(
+                7,
+                9px
+            );
+
+        row-gap:
+            3px;
+
+    }
+
+
+    .heatmap-weekday-labels span {
+
+        height:
+            9px;
+
+        font-size:
+            7px;
+
+    }
+
+
+    .language-total-pill {
+
+        font-size:
+            10px;
+
+    }
+
+
+    .language-donut {
+
+        width:
+            185px;
+
+        height:
+            185px;
+
+    }
+
+
+    .language-donut::before {
+
+        width:
+            124px;
+
+        height:
+            124px;
+
+    }
+
+
+    .language-donut-center strong {
+
+        font-size:
+            28px;
+
+    }
+
+}
+
+
+@media (
+    max-width: 420px
+) {
+
+    .language-row-bottom {
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+        gap:
+            2px;
+
+    }
+
+
+    .language-donut {
+
+        width:
+            165px;
+
+        height:
+            165px;
+
+    }
+
+
+    .language-donut::before {
+
+        width:
+            110px;
+
+        height:
+            110px;
+
+    }
+
+
+    .language-donut-center strong {
+
+        font-size:
+            26px;
+
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (
+    prefers-reduced-motion:
+    reduce
+) {
+
+    .heatmap-cell,
+    .language-donut,
+    .language-progress-fill {
+
+        animation:
+            none !important;
+
+    }
+
+}
+
+
+/* =========================================================
+   DARK MODE — EXTRA POLISH
+   ========================================================= */
+
+html.dark .heatmap-summary-card:hover,
+body.dark .heatmap-summary-card:hover,
+.dark .heatmap-summary-card:hover,
+[data-theme="dark"] .heatmap-summary-card:hover {
+
+    box-shadow:
+        0 12px 30px
+        rgba(
+            0,
+            0,
+            0,
+            0.25
+        );
+
+}
+
+
+html.dark .heatmap-cell:not(.empty):hover,
+body.dark .heatmap-cell:not(.empty):hover,
+.dark .heatmap-cell:not(.empty):hover,
+[data-theme="dark"] .heatmap-cell:not(.empty):hover {
+
+    box-shadow:
+        0 5px 16px
+        rgba(
+            0,
+            0,
+            0,
+            0.45
+        );
+
+}
+
+
+/* =========================================================
+   DARK MODE — SELECTION
+   ========================================================= */
+
+html.dark .heatmap-card ::selection,
+html.dark .language-usage-card ::selection,
+body.dark .heatmap-card ::selection,
+body.dark .language-usage-card ::selection {
+
+    background:
+        rgba(
+            96,
+            165,
+            250,
+            0.30
+        );
+
+    color:
+        #ffffff;
+
+}
+
+

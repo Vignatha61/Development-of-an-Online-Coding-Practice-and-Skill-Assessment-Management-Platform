@@ -1,0 +1,1646 @@
+/* =========================================================
+   ADMIN USERS - USER MANAGEMENT
+   PROFESSIONAL LIGHT + DARK MODE
+   NO HORIZONTAL PAGE SCROLL
+   FONT SIZE: 14px+ FOR NORMAL CONTENT
+   ========================================================= */
+
+
+/* =========================================================
+   GLOBAL BOX SIZING / OVERFLOW PROTECTION
+   ========================================================= */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+
+    overflow-x: hidden;
+}
+
+body {
+    font-family: inherit;
+}
+
+img,
+svg,
+video,
+canvas {
+    max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+    max-width: 100%;
+    font-family: inherit;
+}
+
+
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+.app-shell {
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+
+    overflow-x: hidden;
+
+    background: #f6f8fb;
+    color: #101828;
+
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.main-content {
+    width: 100%;
+    max-width: 100%;
+
+    padding: 36px 24px 60px;
+
+    overflow-x: hidden;
+}
+
+.content-container {
+    width: 100%;
+    max-width: 1400px;
+
+    margin: 0 auto;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+   ========================================================= */
+
+.page-heading {
+    width: 100%;
+    max-width: 100%;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 28px;
+}
+
+.page-heading > div:first-child {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.eyebrow {
+    display: inline-block;
+
+    margin-bottom: 8px;
+
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+
+    color: #667085;
+}
+
+.page-heading h1 {
+    margin: 0;
+
+    font-size: 34px;
+    line-height: 1.2;
+    font-weight: 800;
+
+    color: #101828;
+
+    overflow-wrap: anywhere;
+}
+
+.page-heading p {
+    max-width: 760px;
+
+    margin: 9px 0 0;
+
+    font-size: 15px;
+    line-height: 1.6;
+
+    color: #667085;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   USER COUNTER
+   ========================================================= */
+
+.library-counter {
+    min-width: 120px;
+    max-width: 100%;
+
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 14px 20px;
+
+    border: 1px solid #e4e7ec;
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 2px 6px rgba(16, 24, 40, 0.04);
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.library-counter strong {
+    font-size: 26px;
+    line-height: 1;
+
+    font-weight: 800;
+
+    color: #101828;
+}
+
+.library-counter span {
+    margin-top: 5px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    color: #667085;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+
+/* =========================================================
+   SEARCH / FILTER PANEL
+   ========================================================= */
+
+.filter-panel {
+    width: 100%;
+    max-width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    margin-bottom: 22px;
+    padding: 16px;
+
+    overflow: hidden;
+
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 2px 8px rgba(16, 24, 40, 0.04);
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.search-field {
+    width: 100%;
+    max-width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 0;
+
+    padding: 0 4px;
+}
+
+.search-field > span {
+    width: 24px;
+    height: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    font-size: 24px;
+    line-height: 1;
+
+    color: #667085;
+}
+
+.search-field input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+
+    height: 46px;
+
+    padding: 0 14px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+
+    outline: none;
+
+    background: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+
+    color: #101828;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.search-field input::placeholder {
+    color: #98a2b3;
+}
+
+.search-field input:hover {
+    border-color: #98a2b3;
+}
+
+.search-field input:focus {
+    border-color: #7f56d9;
+
+    box-shadow:
+        0 0 0 3px rgba(127, 86, 217, 0.12);
+
+    background: #ffffff;
+}
+
+
+/* =========================================================
+   ALERTS
+   ========================================================= */
+
+.alert {
+    width: 100%;
+    max-width: 100%;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 20px;
+    padding: 14px 16px;
+
+    overflow-wrap: anywhere;
+
+    border-radius: 12px;
+
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.alert strong {
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.alert.success {
+    border: 1px solid #abefc6;
+
+    background: #ecfdf3;
+
+    color: #067647;
+}
+
+.alert.error {
+    border: 1px solid #fecdca;
+
+    background: #fef3f2;
+
+    color: #b42318;
+}
+
+
+/* =========================================================
+   LOADING
+   ========================================================= */
+
+.loading-box {
+    width: 100%;
+    max-width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    overflow-wrap: anywhere;
+
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    color: #667085;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease;
+}
+
+.loading-box.large {
+    min-height: 260px;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+   ========================================================= */
+
+.empty-state {
+    width: 100%;
+    max-width: 100%;
+    min-height: 300px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px;
+
+    overflow: hidden;
+
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    text-align: center;
+
+    box-shadow:
+        0 2px 8px rgba(16, 24, 40, 0.04);
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.empty-state > div {
+    width: 58px;
+    height: 58px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    margin-bottom: 16px;
+
+    border-radius: 50%;
+
+    background: #f2f4f7;
+
+    font-size: 27px;
+
+    transition:
+        background-color 0.25s ease;
+}
+
+.empty-state h2 {
+    max-width: 100%;
+
+    margin: 0;
+
+    font-size: 21px;
+    font-weight: 750;
+
+    color: #101828;
+
+    overflow-wrap: anywhere;
+}
+
+.empty-state p {
+    max-width: 430px;
+
+    margin: 8px 0 0;
+
+    font-size: 14px;
+    line-height: 1.6;
+
+    color: #667085;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================================
+   USERS TABLE
+   ========================================================= */
+
+.problems-table {
+    width: 100%;
+    max-width: 100%;
+
+    overflow: hidden;
+
+    border: 1px solid #e4e7ec;
+    border-radius: 16px;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 2px 8px rgba(16, 24, 40, 0.04);
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+
+/* =========================================================
+   TABLE HEADER
+   ========================================================= */
+
+.problem-grid-header {
+    width: 100%;
+    min-height: 58px;
+
+    display: grid;
+    align-items: center;
+
+    padding: 0 24px;
+
+    border-bottom: 1px solid #e4e7ec;
+
+    background: #f9fafb;
+
+    color: #667085;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+
+    overflow: hidden;
+
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease;
+}
+
+
+/* =========================================================
+   TABLE ROW
+   ========================================================= */
+
+.problem-grid-row {
+    width: 100%;
+    min-height: 78px;
+
+    display: grid;
+    align-items: center;
+
+    padding: 10px 24px;
+
+    border-bottom: 1px solid #eaecf0;
+
+    background: #ffffff;
+
+    color: #344054;
+
+    font-size: 14px;
+
+    overflow: hidden;
+
+    transition:
+        background-color 0.18s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.problem-grid-row:last-child {
+    border-bottom: none;
+}
+
+.problem-grid-row:hover {
+    background: #fafbfc;
+}
+
+
+/* =========================================================
+   ALL TABLE GRID CHILDREN
+   ========================================================= */
+
+.problem-grid-header > *,
+.problem-grid-row > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+
+/* =========================================================
+   ID
+   ========================================================= */
+
+.problem-grid-row > span:first-child {
+    min-width: 0;
+
+    color: #667085;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   USER NAME CELL
+   ========================================================= */
+
+.problem-title-cell {
+    min-width: 0;
+    max-width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 4px;
+
+    overflow: hidden;
+}
+
+.problem-title-cell strong {
+    display: block;
+
+    max-width: 100%;
+
+    overflow: hidden;
+
+    font-size: 15px;
+    line-height: 1.4;
+
+    font-weight: 750;
+
+    color: #101828;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.problem-title-cell small {
+    display: block;
+
+    max-width: 100%;
+
+    overflow: hidden;
+
+    font-size: 14px;
+    line-height: 1.4;
+
+    color: #667085;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   EMAIL
+   ========================================================= */
+
+.problem-grid-row > span:nth-child(3) {
+    min-width: 0;
+    max-width: 100%;
+
+    overflow: hidden;
+
+    color: #344054;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   ROLE BADGES
+   ========================================================= */
+
+.status-badge {
+    max-width: 100%;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 62px;
+
+    padding: 6px 11px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 999px;
+
+    background: #f9fafb;
+
+    color: #475467;
+
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 800;
+
+    letter-spacing: 0.3px;
+
+    white-space: nowrap;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.status-badge.accepted {
+    border-color: #abefc6;
+
+    background: #ecfdf3;
+
+    color: #067647;
+}
+
+
+/* =========================================================
+   ACTION AREA
+   ========================================================= */
+
+.problem-grid-row > span:last-child {
+    min-width: 0;
+    max-width: 100%;
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    gap: 8px;
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+.secondary-button {
+    min-height: 38px;
+    max-width: 100%;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 13px;
+
+    border: 1px solid #d0d5dd;
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #344054;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.12s ease;
+}
+
+.secondary-button:hover {
+    border-color: #98a2b3;
+
+    background: #f9fafb;
+
+    color: #101828;
+
+    box-shadow:
+        0 2px 5px rgba(16, 24, 40, 0.08);
+}
+
+.secondary-button:active {
+    transform: translateY(1px);
+}
+
+.secondary-button:focus-visible {
+    outline: none;
+
+    border-color: #7f56d9;
+
+    box-shadow:
+        0 0 0 3px rgba(127, 86, 217, 0.14);
+}
+
+.secondary-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   ADMIN / ROLE BUTTON
+   ========================================================= */
+
+.problem-grid-row > span:last-child .secondary-button:first-child {
+    border-color: #d6bbfb;
+
+    background: #ffffff;
+
+    color: #6941c6;
+}
+
+.problem-grid-row > span:last-child .secondary-button:first-child:hover {
+    border-color: #b692e6;
+
+    background: #f9f5ff;
+
+    color: #53389e;
+
+    box-shadow:
+        0 2px 6px rgba(105, 65, 198, 0.12);
+}
+
+
+/* =========================================================
+   DELETE BUTTON
+   ========================================================= */
+
+.problem-grid-row > span:last-child .secondary-button:last-child {
+    border-color: #fecdca;
+
+    background: #ffffff;
+
+    color: #b42318;
+}
+
+.problem-grid-row > span:last-child .secondary-button:last-child:hover {
+    border-color: #fda29b;
+
+    background: #fef3f2;
+
+    color: #912018;
+
+    box-shadow:
+        0 2px 6px rgba(180, 35, 24, 0.12);
+}
+
+
+/* =========================================================
+   TABLE SCROLLBAR
+   NO HORIZONTAL SCROLLBAR
+   ========================================================= */
+
+.problems-table::-webkit-scrollbar {
+    width: 8px;
+    height: 0;
+}
+
+.problems-table::-webkit-scrollbar-track {
+    background: #f2f4f7;
+}
+
+.problems-table::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+
+    background: #cfd4dc;
+}
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+
+/* =========================================================
+   DARK - PAGE
+   ========================================================= */
+
+.dark .app-shell,
+[data-theme="dark"] .app-shell {
+    background: #0b0f19;
+    color: #f2f4f7;
+}
+
+
+/* =========================================================
+   DARK - HEADER
+   ========================================================= */
+
+.dark .eyebrow,
+[data-theme="dark"] .eyebrow {
+    color: #98a2b3;
+}
+
+.dark .page-heading h1,
+[data-theme="dark"] .page-heading h1 {
+    color: #f9fafb;
+}
+
+.dark .page-heading p,
+[data-theme="dark"] .page-heading p {
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - COUNTER
+   ========================================================= */
+
+.dark .library-counter,
+[data-theme="dark"] .library-counter {
+    border-color: #252b3a;
+
+    background: #151a26;
+
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+.dark .library-counter strong,
+[data-theme="dark"] .library-counter strong {
+    color: #f9fafb;
+}
+
+.dark .library-counter span,
+[data-theme="dark"] .library-counter span {
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - FILTER PANEL
+   ========================================================= */
+
+.dark .filter-panel,
+[data-theme="dark"] .filter-panel {
+    border-color: #252b3a;
+
+    background: #151a26;
+
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+.dark .search-field > span,
+[data-theme="dark"] .search-field > span {
+    color: #98a2b3;
+}
+
+.dark .search-field input,
+[data-theme="dark"] .search-field input {
+    border-color: #343b4c;
+
+    background: #0f141f;
+
+    color: #f9fafb;
+}
+
+.dark .search-field input::placeholder,
+[data-theme="dark"] .search-field input::placeholder {
+    color: #667085;
+}
+
+.dark .search-field input:hover,
+[data-theme="dark"] .search-field input:hover {
+    border-color: #4b5568;
+}
+
+.dark .search-field input:focus,
+[data-theme="dark"] .search-field input:focus {
+    border-color: #8b5cf6;
+
+    background: #0f141f;
+
+    box-shadow:
+        0 0 0 3px rgba(139, 92, 246, 0.16);
+}
+
+
+/* =========================================================
+   DARK - ALERTS
+   ========================================================= */
+
+.dark .alert.success,
+[data-theme="dark"] .alert.success {
+    border-color: #14532d;
+
+    background: #0d2819;
+
+    color: #6ee7a0;
+}
+
+.dark .alert.error,
+[data-theme="dark"] .alert.error {
+    border-color: #5c1f1a;
+
+    background: #2a1212;
+
+    color: #fca5a5;
+}
+
+
+/* =========================================================
+   DARK - LOADING
+   ========================================================= */
+
+.dark .loading-box,
+[data-theme="dark"] .loading-box {
+    border-color: #252b3a;
+
+    background: #151a26;
+
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - EMPTY STATE
+   ========================================================= */
+
+.dark .empty-state,
+[data-theme="dark"] .empty-state {
+    border-color: #252b3a;
+
+    background: #151a26;
+
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+.dark .empty-state > div,
+[data-theme="dark"] .empty-state > div {
+    background: #252b3a;
+}
+
+.dark .empty-state h2,
+[data-theme="dark"] .empty-state h2 {
+    color: #f2f4f7;
+}
+
+.dark .empty-state p,
+[data-theme="dark"] .empty-state p {
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - USERS TABLE
+   ========================================================= */
+
+.dark .problems-table,
+[data-theme="dark"] .problems-table {
+    border-color: #252b3a;
+
+    background: #151a26;
+
+    box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================================
+   DARK - TABLE HEADER
+   ========================================================= */
+
+.dark .problem-grid-header,
+[data-theme="dark"] .problem-grid-header {
+    border-color: #252b3a;
+
+    background: #111620;
+
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - TABLE ROW
+   ========================================================= */
+
+.dark .problem-grid-row,
+[data-theme="dark"] .problem-grid-row {
+    border-color: #252b3a;
+
+    background: #151a26;
+
+    color: #d0d5dd;
+}
+
+.dark .problem-grid-row:hover,
+[data-theme="dark"] .problem-grid-row:hover {
+    background: #1a202c;
+}
+
+
+/* =========================================================
+   DARK - ID
+   ========================================================= */
+
+.dark .problem-grid-row > span:first-child,
+[data-theme="dark"] .problem-grid-row > span:first-child {
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - USER NAME
+   ========================================================= */
+
+.dark .problem-title-cell strong,
+[data-theme="dark"] .problem-title-cell strong {
+    color: #f2f4f7;
+}
+
+.dark .problem-title-cell small,
+[data-theme="dark"] .problem-title-cell small {
+    color: #98a2b3;
+}
+
+
+/* =========================================================
+   DARK - EMAIL
+   ========================================================= */
+
+.dark .problem-grid-row > span:nth-child(3),
+[data-theme="dark"] .problem-grid-row > span:nth-child(3) {
+    color: #d0d5dd;
+}
+
+
+/* =========================================================
+   DARK - ROLE BADGES
+   ========================================================= */
+
+.dark .status-badge,
+[data-theme="dark"] .status-badge {
+    border-color: #343b4c;
+
+    background: #1c2331;
+
+    color: #b7bfcc;
+}
+
+.dark .status-badge.accepted,
+[data-theme="dark"] .status-badge.accepted {
+    border-color: #166534;
+
+    background: #0d2819;
+
+    color: #6ee7a0;
+}
+
+
+/* =========================================================
+   DARK - NORMAL BUTTON
+   ========================================================= */
+
+.dark .secondary-button,
+[data-theme="dark"] .secondary-button {
+    border-color: #343b4c;
+
+    background: #151a26;
+
+    color: #d0d5dd;
+}
+
+.dark .secondary-button:hover,
+[data-theme="dark"] .secondary-button:hover {
+    border-color: #4b5568;
+
+    background: #1c2331;
+
+    color: #f9fafb;
+
+    box-shadow:
+        0 2px 7px rgba(0, 0, 0, 0.24);
+}
+
+.dark .secondary-button:focus-visible,
+[data-theme="dark"] .secondary-button:focus-visible {
+    border-color: #8b5cf6;
+
+    box-shadow:
+        0 0 0 3px rgba(139, 92, 246, 0.18);
+}
+
+
+/* =========================================================
+   DARK - ADMIN / ROLE BUTTON
+   ========================================================= */
+
+.dark .problem-grid-row > span:last-child .secondary-button:first-child,
+[data-theme="dark"] .problem-grid-row > span:last-child .secondary-button:first-child {
+    border-color: #6941c6;
+
+    background: rgba(105, 65, 198, 0.12);
+
+    color: #c4b5fd;
+}
+
+.dark .problem-grid-row > span:last-child .secondary-button:first-child:hover,
+[data-theme="dark"] .problem-grid-row > span:last-child .secondary-button:first-child:hover {
+    border-color: #8b5cf6;
+
+    background: rgba(105, 65, 198, 0.22);
+
+    color: #ddd6fe;
+
+    box-shadow:
+        0 3px 8px rgba(105, 65, 198, 0.18);
+}
+
+
+/* =========================================================
+   DARK - DELETE BUTTON
+   ========================================================= */
+
+.dark .problem-grid-row > span:last-child .secondary-button:last-child,
+[data-theme="dark"] .problem-grid-row > span:last-child .secondary-button:last-child {
+    border-color: #7f1d1d;
+
+    background: rgba(185, 28, 28, 0.08);
+
+    color: #fca5a5;
+}
+
+.dark .problem-grid-row > span:last-child .secondary-button:last-child:hover,
+[data-theme="dark"] .problem-grid-row > span:last-child .secondary-button:last-child:hover {
+    border-color: #991b1b;
+
+    background: rgba(185, 28, 28, 0.18);
+
+    color: #fecaca;
+
+    box-shadow:
+        0 3px 8px rgba(185, 28, 28, 0.18);
+}
+
+
+/* =========================================================
+   DARK - SCROLLBAR
+   ========================================================= */
+
+.dark .problems-table::-webkit-scrollbar-track,
+[data-theme="dark"] .problems-table::-webkit-scrollbar-track {
+    background: #111620;
+}
+
+.dark .problems-table::-webkit-scrollbar-thumb,
+[data-theme="dark"] .problems-table::-webkit-scrollbar-thumb {
+    background: #343b4c;
+}
+
+.dark .problems-table::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .problems-table::-webkit-scrollbar-thumb:hover {
+    background: #4b5568;
+}
+
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .main-content {
+        padding: 28px 18px 50px;
+    }
+
+    .page-heading {
+        gap: 18px;
+    }
+
+    .page-heading h1 {
+        font-size: 30px;
+    }
+
+    .problem-grid-header,
+    .problem-grid-row {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .problem-grid-row > span:last-child {
+        gap: 6px;
+    }
+
+    .secondary-button {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+
+/* =========================================================
+   TABLET / SMALL DESKTOP
+   ========================================================= */
+
+@media (max-width: 850px) {
+
+    .page-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .library-counter {
+        align-self: flex-start;
+    }
+
+    /*
+       Allow table rows to use more flexible sizing
+       instead of forcing a 900px layout.
+    */
+
+    .problem-grid-header,
+    .problem-grid-row {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .problem-title-cell strong {
+        font-size: 14px;
+    }
+
+    .problem-title-cell small,
+    .problem-grid-row > span:nth-child(3) {
+        font-size: 14px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .main-content {
+        width: 100%;
+        max-width: 100%;
+
+        padding: 22px 12px 40px;
+
+        overflow-x: hidden;
+    }
+
+    .content-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+
+    /* ---------------------------------------------------------
+       HEADER
+       --------------------------------------------------------- */
+
+    .page-heading {
+        width: 100%;
+
+        align-items: flex-start;
+        flex-direction: column;
+
+        gap: 18px;
+
+        margin-bottom: 20px;
+    }
+
+    .page-heading h1 {
+        font-size: 27px;
+    }
+
+    .page-heading p {
+        font-size: 14px;
+    }
+
+    .library-counter {
+        width: 100%;
+        max-width: 100%;
+
+        min-width: 0;
+
+        align-self: stretch;
+
+        padding: 12px 16px;
+    }
+
+    .library-counter strong {
+        font-size: 24px;
+    }
+
+    .library-counter span {
+        font-size: 14px;
+    }
+
+
+    /* ---------------------------------------------------------
+       SEARCH
+       --------------------------------------------------------- */
+
+    .filter-panel {
+        width: 100%;
+        max-width: 100%;
+
+        padding: 12px;
+
+        border-radius: 13px;
+    }
+
+    .search-field {
+        gap: 8px;
+
+        padding: 0;
+    }
+
+    .search-field > span {
+        width: 22px;
+        height: 22px;
+
+        font-size: 21px;
+    }
+
+    .search-field input {
+        width: 100%;
+        min-width: 0;
+
+        height: 44px;
+
+        padding: 0 11px;
+
+        font-size: 14px;
+    }
+
+
+    /* ---------------------------------------------------------
+       ALERT
+       --------------------------------------------------------- */
+
+    .alert {
+        padding: 12px 13px;
+
+        font-size: 14px;
+    }
+
+
+    /* ---------------------------------------------------------
+       TABLE
+       --------------------------------------------------------- */
+
+    .problems-table {
+        width: 100%;
+        max-width: 100%;
+
+        border-radius: 13px;
+
+        overflow: hidden;
+    }
+
+    /*
+       Important:
+       Do NOT use min-width here.
+       This keeps the complete page inside the viewport.
+    */
+
+    .problem-grid-header {
+        width: 100%;
+        min-width: 0;
+
+        min-height: 52px;
+
+        padding-left: 12px;
+        padding-right: 12px;
+
+        font-size: 14px;
+    }
+
+    .problem-grid-row {
+        width: 100%;
+        min-width: 0;
+
+        min-height: 72px;
+
+        padding: 10px 12px;
+
+        font-size: 14px;
+    }
+
+    .problem-grid-row > span {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .problem-grid-row > span:nth-child(3) {
+        font-size: 14px;
+    }
+
+    .problem-title-cell {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .problem-title-cell strong {
+        font-size: 14px;
+    }
+
+    .problem-title-cell small {
+        font-size: 14px;
+    }
+
+    .status-badge {
+        font-size: 14px;
+    }
+
+    .secondary-button {
+        min-height: 38px;
+
+        padding: 0 10px;
+
+        font-size: 14px;
+    }
+
+    .problem-grid-row > span:last-child {
+        gap: 5px;
+    }
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 430px) {
+
+    .main-content {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .page-heading h1 {
+        font-size: 25px;
+    }
+
+    .eyebrow {
+        font-size: 14px;
+    }
+
+    .page-heading p {
+        font-size: 14px;
+    }
+
+    .library-counter {
+        width: 100%;
+
+        flex-direction: row;
+
+        justify-content: space-between;
+
+        padding: 11px 14px;
+    }
+
+    .library-counter strong {
+        font-size: 23px;
+    }
+
+    .library-counter span {
+        margin-top: 0;
+        margin-left: 8px;
+
+        font-size: 14px;
+    }
+
+    .filter-panel {
+        padding: 10px;
+    }
+
+    .search-field input {
+        font-size: 14px;
+    }
+
+    .problem-grid-header {
+        padding-left: 9px;
+        padding-right: 9px;
+
+        font-size: 14px;
+    }
+
+    .problem-grid-row {
+        padding-left: 9px;
+        padding-right: 9px;
+
+        font-size: 14px;
+    }
+
+    .problem-title-cell strong {
+        font-size: 14px;
+    }
+
+    .problem-title-cell small {
+        font-size: 14px;
+    }
+
+    .status-badge {
+        min-width: 0;
+
+        padding-left: 8px;
+        padding-right: 8px;
+
+        font-size: 14px;
+    }
+
+    .secondary-button {
+        min-height: 37px;
+
+        padding-left: 8px;
+        padding-right: 8px;
+
+        font-size: 14px;
+    }
+}
+
+
+/* =========================================================
+   EXTRA SAFETY - PREVENT COMMON OVERFLOW SOURCES
+   ========================================================= */
+
+.page-heading,
+.filter-panel,
+.alert,
+.loading-box,
+.empty-state,
+.problems-table,
+.problem-grid-header,
+.problem-grid-row {
+    overflow-wrap: anywhere;
+}
+
+.page-heading *,
+.filter-panel *,
+.alert *,
+.loading-box *,
+.empty-state *,
+.problems-table * {
+    max-width: 100%;
+}
+
+.problem-grid-header,
+.problem-grid-row {
+    contain: layout;
+}
+

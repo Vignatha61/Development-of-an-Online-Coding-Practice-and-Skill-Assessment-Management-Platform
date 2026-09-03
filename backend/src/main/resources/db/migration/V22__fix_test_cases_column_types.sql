@@ -1,0 +1,2 @@
+ALTER TABLE test_cases
+ALTER COLUMN memory_limit TYPE BIGINT;

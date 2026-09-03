@@ -1,0 +1,5373 @@
+/* =========================================================
+   CodeVignexa
+   LIGHT WORKSPACE + ISOLATED MONACO EDITOR THEME
+
+   IMPORTANT:
+   - Problem panel ALWAYS stays light
+   - Header ALWAYS stays light
+   - Result/Test Results ALWAYS stay light
+   - Output ALWAYS stays light
+   - Complexity ALWAYS stays light
+   - Submission history ALWAYS stays light
+   - ONLY the editor area can become dark
+========================================================= */
+
+
+/* =========================================================
+   ROOT VARIABLES
+========================================================= */
+
+:root {
+  /* ---------------------------------------------------------
+     WORKSPACE COLORS
+  --------------------------------------------------------- */
+
+  --workspace-bg: #f3f4f6;
+  --panel-bg: #ffffff;
+
+  --surface: #f8f9fa;
+  --surface-soft: #f1f3f5;
+  --surface-hover: #e9ecef;
+
+  --border: #d7dce2;
+  --border-dark: #c3c9d1;
+
+  --text-primary: #17202a;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+
+  /* ---------------------------------------------------------
+     CODE COLORS
+  --------------------------------------------------------- */
+
+  --code-bg: #f3f4f6;
+  --code-bg-dark: #e9ecef;
+  --code-text: #17202a;
+
+  /* ---------------------------------------------------------
+     STATUS / ACCENT COLORS
+  --------------------------------------------------------- */
+
+  /* PRIMARY WEBSITE ACCENT = BLUE */
+
+  --green: #2563eb;
+  --green-dark: #1d4ed8;
+  --green-soft: #eff6ff;
+
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+
+  --red: #dc2626;
+  --red-dark: #991b1b;
+  --red-soft: #fef2f2;
+
+  --yellow: #d97706;
+  --yellow-soft: #fffbeb;
+
+  --purple: #7c3aed;
+
+  /* ---------------------------------------------------------
+     SHADOWS
+  --------------------------------------------------------- */
+
+  --shadow-sm:
+    0 1px 2px rgba(15, 23, 42, 0.06);
+
+  --shadow-md:
+    0 3px 10px rgba(15, 23, 42, 0.08);
+
+  /* ---------------------------------------------------------
+     FONTS
+  --------------------------------------------------------- */
+
+  --font-ui:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  --font-code:
+    "JetBrains Mono",
+    "Fira Code",
+    Consolas,
+    "Courier New",
+    monospace;
+}
+
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   WORKSPACE SHELL
+========================================================= */
+
+.workspace-shell {
+  width: 100%;
+  min-height: 100vh;
+
+  background: #f3f4f6 !important;
+
+  color: #17202a !important;
+
+  font-family: var(--font-ui);
+
+  font-size: 14px;
+
+  line-height: 1.5;
+}
+
+
+/*
+  IMPORTANT THEME ISOLATION
+
+  Even if React adds editor-dark/editor-light to
+  .workspace-shell, the application workspace remains
+  LIGHT.
+
+  Dark mode is handled ONLY by the editor-specific
+  selectors further below.
+*/
+
+.workspace-shell.editor-dark,
+.workspace-shell.editor-light,
+.editor-dark.workspace-shell,
+.editor-light.workspace-shell {
+  background: #f3f4f6 !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.workspace-main {
+  width: 100%;
+  min-height: calc(100vh - 64px);
+
+  padding: 0 14px 14px;
+
+  background: #f3f4f6 !important;
+
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   HEADER
+   ALWAYS LIGHT
+========================================================= */
+
+.workspace-top {
+  min-height: 72px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding: 10px 14px;
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+
+  border: 1px solid #d7dce2;
+  border-top: none;
+
+  box-shadow: var(--shadow-sm);
+}
+
+
+/*
+  Explicit protection against editor theme leakage.
+*/
+
+.editor-dark .workspace-top,
+.editor-light .workspace-top {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   BREADCRUMBS
+========================================================= */
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-bottom: 4px;
+
+  color: #6b7280 !important;
+
+  font-size: 11px;
+}
+
+.breadcrumbs a {
+  color: #4b5563 !important;
+
+  text-decoration: none;
+
+  font-weight: 600;
+
+  transition: color 0.15s ease;
+}
+
+.breadcrumbs a:hover {
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   TITLE
+========================================================= */
+
+.workspace-title-line {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+}
+
+.workspace-title-line h1 {
+  margin: 0;
+
+  color: #17202a !important;
+
+  font-size: 20px;
+
+  font-weight: 700;
+
+  line-height: 1.25;
+}
+
+.problem-state {
+  width: 24px;
+  height: 24px;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+
+  font-size: 12px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   META
+========================================================= */
+
+.workspace-meta {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  margin-top: 6px;
+}
+
+.workspace-meta span {
+  padding: 2px 7px;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 4px;
+
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+
+  font-size: 10px;
+
+  font-weight: 600;
+}
+
+.workspace-meta .approach-meta {
+  background: #ffffff !important;
+}
+
+
+/* =========================================================
+   HEADER ACTIONS
+========================================================= */
+
+.workspace-top-actions {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  flex-shrink: 0;
+}
+
+.timer-control {
+  min-width: 91px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 7px;
+
+  padding: 7px 9px;
+
+  background: #f1f3f5 !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 6px;
+}
+
+.timer-control span {
+  color: #6b7280 !important;
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.08em;
+}
+
+.timer-control strong {
+  color: #17202a !important;
+
+  font-size: 12px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.primary-button,
+.secondary-button,
+.timer-reset {
+  height: 32px;
+
+  border-radius: 6px;
+
+  font-family: var(--font-ui);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.primary-button {
+  padding: 0 14px;
+
+  background: #2563eb !important;
+
+  color: #ffffff !important;
+
+  border: 1px solid #2563eb;
+}
+
+.primary-button:hover {
+  background: #1d4ed8 !important;
+
+  border-color: #1d4ed8;
+}
+
+.primary-button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.primary-button:disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+}
+
+.secondary-button {
+  padding: 0 11px;
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+
+  border: 1px solid #c3c9d1;
+}
+
+.secondary-button:hover {
+  background: #f1f3f5 !important;
+
+  border-color: #adb5bd;
+}
+
+.secondary-button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(100, 116, 139, 0.12);
+}
+
+.timer-reset {
+  width: 32px;
+
+  padding: 0;
+
+  background: transparent !important;
+
+  color: #4b5563 !important;
+
+  border: 1px solid transparent;
+}
+
+.timer-reset:hover {
+  background: #f1f3f5 !important;
+
+  color: #17202a !important;
+
+  border-color: #d7dce2;
+}
+
+.timer-reset:focus-visible {
+  outline: none;
+
+  background: #f1f3f5 !important;
+
+  border-color: #d7dce2;
+}
+
+
+/* =========================================================
+   ALERTS
+========================================================= */
+
+.workspace-alert {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 9px 0;
+
+  padding: 9px 12px;
+
+  border-radius: 6px;
+
+  font-size: 12px;
+
+  font-weight: 500;
+}
+
+.workspace-alert span {
+  width: 18px;
+  height: 18px;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  font-size: 10px;
+
+  font-weight: 800;
+}
+
+.alert-error {
+  color: #991b1b !important;
+
+  background: #fef2f2 !important;
+
+  border: 1px solid #fecaca;
+}
+
+.alert-error span {
+  background: #fee2e2 !important;
+
+  color: #dc2626 !important;
+}
+
+.alert-info {
+  color: #1d4ed8 !important;
+
+  background: #eff6ff !important;
+
+  border: 1px solid #bfdbfe;
+}
+
+.alert-info span {
+  background: #dbeafe !important;
+
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   WORKSPACE CONTROLS
+========================================================= */
+
+.workspace-layout-controls {
+  min-height: 37px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  background: #f1f3f5 !important;
+
+  border: 1px solid #d7dce2;
+  border-bottom: none;
+
+  color: #4b5563 !important;
+}
+
+.workspace-control-title {
+  margin-right: 4px;
+
+  color: #17202a !important;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+.workspace-layout-controls button {
+  height: 26px;
+
+  padding: 0 8px;
+
+  background: #ffffff !important;
+
+  color: #4b5563 !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 5px;
+
+  font-family: var(--font-ui);
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.workspace-layout-controls button:hover {
+  background: #e9ecef !important;
+
+  color: #17202a !important;
+
+  border-color: #c3c9d1;
+}
+
+.workspace-layout-controls button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.layout-hint {
+  margin-left: auto;
+
+  color: #6b7280 !important;
+
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   MAIN WORKSPACE
+========================================================= */
+
+.solve-layout {
+  width: 100%;
+  min-width: 0;
+
+  min-height: calc(100vh - 188px);
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(320px, 1fr)
+    5px
+    minmax(420px, 1.25fr);
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+
+  border: 1px solid #d7dce2;
+
+  box-shadow: var(--shadow-md);
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   PROBLEM PANEL
+   ALWAYS LIGHT
+========================================================= */
+
+.problem-panel {
+  min-width: 0;
+  min-height: 0;
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+
+  overflow: hidden;
+}
+
+.editor-dark .problem-panel,
+.editor-light .problem-panel {
+  background: #ffffff !important;
+
+  color: #17202a !important;
+}
+
+.panel-scroll {
+  width: 100%;
+  height: 100%;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  padding: 18px 19px 28px;
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+}
+
+.editor-dark .panel-scroll,
+.editor-light .panel-scroll {
+  background: #ffffff !important;
+
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   PROBLEM HEADER
+========================================================= */
+
+.problem-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  margin-bottom: 13px;
+}
+
+.eyebrow {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #6b7280 !important;
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.08em;
+
+  text-transform: uppercase;
+}
+
+.problem-panel-head h2 {
+  margin: 0;
+
+  color: #17202a !important;
+
+  font-size: 21px;
+
+  font-weight: 700;
+
+  line-height: 1.3;
+}
+
+.ghost-link {
+  padding: 5px 7px;
+
+  color: #4b5563 !important;
+
+  background: transparent !important;
+
+  border-radius: 5px;
+
+  text-decoration: none;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.ghost-link:hover {
+  background: #eff6ff !important;
+
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   TABS
+========================================================= */
+
+.workspace-tabs {
+  display: flex;
+  align-items: center;
+
+  gap: 2px;
+
+  margin-bottom: 18px;
+
+  border-bottom: 1px solid #d7dce2;
+
+  overflow-x: auto;
+
+  scrollbar-width: none;
+
+  background: #ffffff !important;
+}
+
+.workspace-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.workspace-tabs button {
+  position: relative;
+
+  flex-shrink: 0;
+
+  padding: 8px 11px;
+
+  background: transparent !important;
+
+  color: #4b5563 !important;
+
+  border: none;
+
+  font-family: var(--font-ui);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.workspace-tabs button:hover {
+  color: #17202a !important;
+
+  background: #f1f3f5 !important;
+}
+
+.workspace-tabs button.active {
+  color: #2563eb !important;
+}
+
+.workspace-tabs button.active::after {
+  content: "";
+
+  position: absolute;
+
+  left: 7px;
+  right: 7px;
+
+  bottom: -1px;
+
+  height: 2px;
+
+  background: #2563eb;
+
+  border-radius: 2px 2px 0 0;
+}
+
+.workspace-tabs button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    inset 0 -2px 0 rgba(37, 99, 235, 0.3);
+}
+
+.tab-count {
+  margin-left: 5px;
+
+  padding: 1px 5px;
+
+  border-radius: 10px;
+
+  background: #f1f3f5 !important;
+
+  color: #6b7280 !important;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   DETAILS
+========================================================= */
+
+.workspace-detail {
+  margin-bottom: 21px;
+
+  color: #17202a !important;
+}
+
+.workspace-detail:last-child {
+  margin-bottom: 0;
+}
+
+.workspace-detail h3 {
+  margin: 0 0 8px;
+
+  color: #17202a !important;
+
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+.workspace-detail p {
+  margin: 0;
+
+  color: #4b5563 !important;
+
+  font-size: 13px;
+
+  line-height: 1.72;
+}
+
+
+/* =========================================================
+   INPUT / OUTPUT
+========================================================= */
+
+.two-detail {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 17px;
+}
+
+
+/* =========================================================
+   CODE BLOCK
+   PROBLEM PANEL ONLY
+========================================================= */
+
+.code-block,
+.workspace-detail pre {
+  margin: 0;
+
+  padding: 11px 13px;
+
+  background: #f3f4f6 !important;
+
+  color: #17202a !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 6px;
+
+  font-family: var(--font-code);
+
+  font-size: 12px;
+
+  line-height: 1.65;
+
+  overflow-x: auto;
+
+  white-space: pre-wrap;
+
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   EXAMPLES
+========================================================= */
+
+.testcase-box {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+.testcase-box > div {
+  min-width: 0;
+
+  padding: 11px;
+
+  background: #f3f4f6 !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 6px;
+}
+
+.testcase-box span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #6b7280 !important;
+
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+.testcase-box pre {
+  margin: 0;
+
+  padding: 0;
+
+  background: transparent !important;
+
+  border: none;
+
+  color: #17202a !important;
+
+  font-family: var(--font-code);
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+  white-space: pre-wrap;
+
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   TAGS
+========================================================= */
+
+.tag-row {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 5px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 3px 7px;
+
+  background: #eff6ff !important;
+
+  color: #1d4ed8 !important;
+
+  border: 1px solid #bfdbfe;
+
+  border-radius: 4px;
+
+  font-size: 10px;
+
+  font-weight: 600;
+}
+
+.tag.muted {
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+
+  border-color: #d7dce2;
+}
+
+
+/* =========================================================
+   RESIZABLE DIVIDER
+========================================================= */
+
+.workspace-divider {
+  width: 5px;
+  min-width: 5px;
+
+  height: 100%;
+
+  padding: 0;
+
+  background: #f1f3f5 !important;
+
+  border: none;
+
+  border-left: 1px solid #d7dce2;
+  border-right: 1px solid #d7dce2;
+
+  cursor: col-resize;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.workspace-divider:hover {
+  background: #dfe3e8 !important;
+}
+
+.workspace-divider:active {
+  background: #d5dae0 !important;
+}
+
+.workspace-divider:focus-visible {
+  outline: none;
+
+  background: #dfe3e8 !important;
+
+  box-shadow:
+    inset 0 0 0 2px rgba(37, 99, 235, 0.25);
+}
+
+
+/* =========================================================
+   EDITOR PANEL
+   THEME ISOLATION STARTS HERE
+========================================================= */
+
+.editor-panel-main {
+  min-width: 0;
+  min-height: 0;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+
+  flex-direction: column;
+
+  background: #ffffff;
+
+  color: #17202a;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   EDITOR TOOLBAR
+========================================================= */
+
+.editor-toolbar-main {
+  min-height: 44px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 6px 10px;
+
+  flex-shrink: 0;
+
+  background: #f1f3f5;
+
+  color: #17202a;
+
+  border-bottom: 1px solid #d7dce2;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 5px;
+}
+
+.code-label {
+  color: #17202a;
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  letter-spacing: 0.03em;
+}
+
+.editor-toolbar-main select {
+  height: 29px;
+
+  min-width: 88px;
+
+  padding: 0 7px;
+
+  background: #ffffff;
+
+  color: #17202a;
+
+  border: 1px solid #c3c9d1;
+
+  border-radius: 5px;
+
+  outline: none;
+
+  font-family: var(--font-ui);
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.editor-toolbar-main select:focus {
+  border-color: #2563eb;
+
+  box-shadow:
+    0 0 0 2px rgba(37, 99, 235, 0.1);
+}
+
+.editor-live {
+  display: flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: #2563eb;
+
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+
+  display: inline-block;
+
+  flex-shrink: 0;
+
+  background: #2563eb;
+
+  border-radius: 50%;
+
+  animation: workspaceLivePulse 2s ease-in-out infinite;
+}
+
+@keyframes workspaceLivePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.editor-toolbar-main button {
+  height: 28px;
+
+  padding: 0 8px;
+
+  background: transparent;
+
+  color: #4b5563;
+
+  border: 1px solid transparent;
+
+  border-radius: 5px;
+
+  font-family: var(--font-ui);
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.editor-toolbar-main button:hover,
+.editor-toolbar-main button.toolbar-selected {
+  background: #ffffff;
+
+  color: #17202a;
+
+  border-color: #d7dce2;
+}
+
+.editor-toolbar-main button.toolbar-selected {
+  color: #2563eb;
+}
+
+.editor-toolbar-main button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+
+/* =========================================================
+   EDITOR SUB TOOLBAR
+========================================================= */
+
+.editor-subtoolbar {
+  min-height: 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 4px 11px;
+
+  flex-shrink: 0;
+
+  background: #fafbfc;
+
+  border-bottom: 1px solid #d7dce2;
+
+  color: #4b5563;
+
+  font-family: var(--font-code);
+
+  font-size: 11px;
+}
+
+.editor-subtoolbar > span {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  overflow: hidden;
+}
+
+.editor-subtoolbar strong {
+  color: #17202a;
+
+  font-weight: 600;
+}
+
+.editor-subtoolbar small {
+  color: #6b7280;
+
+  font-family: var(--font-ui);
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+.editor-subtoolbar button {
+  padding: 4px 7px;
+
+  background: transparent;
+
+  color: #4b5563;
+
+  border: 1px solid transparent;
+
+  border-radius: 4px;
+
+  font-family: var(--font-ui);
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.editor-subtoolbar button:hover {
+  background: #f1f3f5;
+
+  color: #17202a;
+
+  border-color: #d7dce2;
+}
+
+
+/* =========================================================
+   MONACO EDITOR CONTAINER
+========================================================= */
+
+.monaco-editor-container {
+  position: relative;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: none;
+}
+
+
+/*
+  LIGHT EDITOR
+*/
+
+.editor-light .monaco-editor-container {
+  background: #ffffff !important;
+
+  border-left: 1px solid #e5e7eb;
+  border-right: 1px solid #e5e7eb;
+}
+
+
+/*
+  DARK EDITOR
+
+  IMPORTANT:
+  These styles affect ONLY the Monaco container.
+*/
+
+.editor-dark .monaco-editor-container {
+  background: #1e1e1e !important;
+
+  border-left: 1px solid #333333;
+  border-right: 1px solid #333333;
+}
+
+
+/* =========================================================
+   MONACO INTERNAL DIMENSIONS
+========================================================= */
+
+.monaco-editor-container .monaco-editor {
+  width: 100% !important;
+}
+
+.monaco-editor-container .overflow-guard {
+  width: 100% !important;
+}
+
+
+/* =========================================================
+   MONACO ACCESSIBILITY
+========================================================= */
+
+.monaco-editor-container:focus-within {
+  box-shadow:
+    inset 0 0 0 1px rgba(37, 99, 235, 0.18);
+}
+
+
+/* =========================================================
+   EDITOR SHORTCUT BAR
+========================================================= */
+
+.editor-shortcuts-bar {
+  min-height: 32px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 18px;
+
+  padding: 0 12px;
+
+  flex-shrink: 0;
+
+  background: #f7f8fa;
+
+  border-top: 1px solid #e5e7eb;
+  border-bottom: 1px solid #e5e7eb;
+
+  color: #64748b;
+
+  font-size: 11px;
+
+  font-family:
+    Inter,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+
+/*
+  DARK SHORTCUT BAR
+  This is still part of the EDITOR only.
+*/
+
+.editor-dark .editor-shortcuts-bar {
+  background: #181818;
+
+  border-color: #333333;
+
+  color: #a1a1aa;
+}
+
+.editor-shortcuts-bar span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  white-space: nowrap;
+}
+
+.editor-shortcuts-bar kbd {
+  min-width: 20px;
+  height: 19px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0 5px;
+
+  border: 1px solid #d1d5db;
+
+  border-bottom-width: 2px;
+
+  border-radius: 4px;
+
+  background: #ffffff;
+
+  color: #374151;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  line-height: 1;
+}
+
+.editor-dark .editor-shortcuts-bar kbd {
+  background: #27272a;
+
+  border-color: #52525b;
+
+  color: #e4e4e7;
+}
+
+.shortcut-spacer {
+  flex: 1;
+}
+
+
+/* =========================================================
+   OLD TEXTAREA EDITOR
+========================================================= */
+
+.code-editor-wrapper {
+  position: relative;
+
+  flex: 1;
+
+  min-height: 330px;
+
+  display: flex;
+
+  overflow: hidden;
+
+  background: #f3f4f6;
+}
+
+.line-numbers {
+  width: 48px;
+
+  flex-shrink: 0;
+
+  padding: 17px 8px 17px 0;
+
+  background: #eceff1;
+
+  border-right: 1px solid #d7dce2;
+
+  color: #8b949e;
+
+  font-family: var(--font-code);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+
+  text-align: right;
+
+  user-select: none;
+
+  overflow: hidden;
+}
+
+.line-numbers span {
+  display: block;
+
+  height: 20.4px;
+
+  line-height: 20.4px;
+}
+
+.code-editor {
+  flex: 1;
+
+  width: 100%;
+
+  min-width: 0;
+
+  min-height: 330px;
+
+  resize: none;
+
+  padding: 17px 18px;
+
+  background: #f3f4f6;
+
+  color: #17202a;
+
+  border: none;
+
+  outline: none;
+
+  font-family: var(--font-code);
+
+  font-size: 13px;
+
+  font-weight: 400;
+
+  line-height: 1.7;
+
+  tab-size: 4;
+
+  white-space: pre;
+
+  caret-color: #2563eb;
+
+  overflow: auto;
+}
+
+.code-editor::selection {
+  background: #bfdbfe;
+}
+
+.code-editor::placeholder {
+  color: #9ca3af;
+}
+
+
+/* OLD EDITOR DARK MODE - ONLY EDITOR AREA */
+
+.editor-dark .code-editor-wrapper {
+  background: #1e2329;
+}
+
+.editor-dark .line-numbers {
+  background: #181c21;
+
+  color: #6b7280;
+
+  border-color: #343a40;
+}
+
+.editor-dark .code-editor {
+  background: #1e2329;
+
+  color: #e6edf3;
+
+  caret-color: #60a5fa;
+}
+
+.editor-dark .code-editor::selection {
+  background: #374151;
+}
+
+.editor-dark .code-editor::placeholder {
+  color: #6b7280;
+}
+
+
+/* =========================================================
+   EDITOR BOTTOM
+========================================================= */
+
+.editor-bottom {
+  min-height: 47px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 7px 11px;
+
+  flex-shrink: 0;
+
+  background: #ffffff;
+
+  color: #17202a;
+
+  border-top: 1px solid #d7dce2;
+}
+
+.muted-text {
+  color: #6b7280;
+
+  font-size: 11px;
+}
+
+.editor-bottom-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+}
+
+
+/* =========================================================
+   RESULT PANEL
+   ALWAYS LIGHT
+========================================================= */
+
+.result-panel {
+  min-height: 245px;
+
+  max-height: 42vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+
+  border-top: 1px solid #d7dce2;
+
+  overflow: hidden;
+}
+
+.editor-dark .result-panel,
+.editor-light .result-panel {
+  background: #ffffff !important;
+
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   RESULT TABS
+   ALWAYS LIGHT
+========================================================= */
+
+.result-tabs {
+  min-height: 39px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 1px;
+
+  padding: 0 8px;
+
+  flex-shrink: 0;
+
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+
+  border-bottom: 1px solid #d7dce2;
+
+  overflow-x: auto;
+
+  scrollbar-width: thin;
+}
+
+.editor-dark .result-tabs,
+.editor-light .result-tabs {
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+}
+
+.result-tabs button {
+  position: relative;
+
+  height: 39px;
+
+  flex-shrink: 0;
+
+  padding: 0 10px;
+
+  background: transparent !important;
+
+  color: #4b5563 !important;
+
+  border: none;
+
+  font-family: var(--font-ui);
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: color 0.15s ease;
+}
+
+.result-tabs button span {
+  margin-right: 5px;
+
+  font-size: 10px;
+}
+
+.result-tabs button:hover {
+  color: #17202a !important;
+}
+
+.result-tabs button.active {
+  color: #2563eb !important;
+}
+
+.result-tabs button.active::after {
+  content: "";
+
+  position: absolute;
+
+  left: 5px;
+  right: 5px;
+
+  bottom: 0;
+
+  height: 2px;
+
+  background: #2563eb;
+
+  border-radius: 2px 2px 0 0;
+}
+
+.result-tabs button:focus-visible {
+  outline: none;
+
+  box-shadow:
+    inset 0 -2px 0 rgba(37, 99, 235, 0.3);
+}
+
+
+/* =========================================================
+   RESULT BODY
+   ALWAYS LIGHT
+========================================================= */
+
+.result-body {
+  flex: 1;
+
+  min-height: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  padding: 12px;
+
+  background: #ffffff !important;
+
+  color: #17202a !important;
+}
+
+.editor-dark .result-body,
+.editor-light .result-body {
+  background: #ffffff !important;
+
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   EMPTY RESULT
+========================================================= */
+
+.submission-result-empty {
+  min-height: 115px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  color: #6b7280 !important;
+
+  text-align: center;
+
+  font-size: 11px;
+}
+
+.submission-result-empty strong {
+  color: #17202a !important;
+
+  font-size: 12px;
+}
+
+.empty-result-icon {
+  width: 30px;
+  height: 30px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 2px;
+
+  border-radius: 50%;
+
+  background: #f1f3f5 !important;
+
+  color: #6b7280 !important;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   RESULT STATUS
+========================================================= */
+
+.result-status-card {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  min-height: 51px;
+
+  padding: 8px 10px;
+
+  margin-bottom: 10px;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 7px;
+
+  background: #f8f9fa !important;
+}
+
+.result-status-icon {
+  width: 30px;
+  height: 30px;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  font-size: 14px;
+
+  font-weight: 800;
+}
+
+.result-status-content {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+}
+
+.result-status-content strong {
+  font-size: 14px;
+
+  font-weight: 700;
+}
+
+.result-status-content span {
+  color: #6b7280 !important;
+
+  font-size: 10px;
+}
+
+.result-status-content strong,
+.result-status-content span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   ACCEPTED
+   SEMANTIC GREEN - KEEP GREEN
+========================================================= */
+
+.result-status-card.accepted {
+  background: #f0fdf4 !important;
+
+  border-color: #bbf7d0;
+
+  color: #15803d !important;
+}
+
+.result-status-card.accepted .result-status-icon {
+  background: #dcfce7 !important;
+
+  color: #16a34a !important;
+}
+
+
+/* =========================================================
+   WRONG ANSWER
+========================================================= */
+
+.result-status-card.wrong-answer {
+  background: #fef2f2 !important;
+
+  border-color: #fecaca;
+
+  color: #991b1b !important;
+}
+
+.result-status-card.wrong-answer .result-status-icon {
+  background: #fee2e2 !important;
+
+  color: #dc2626 !important;
+}
+
+
+/* =========================================================
+   RUNTIME / COMPILATION
+========================================================= */
+
+.result-status-card.runtime-error,
+.result-status-card.compilation-error {
+  background: #fef2f2 !important;
+
+  border-color: #fecaca;
+
+  color: #991b1b !important;
+}
+
+.result-status-card.runtime-error .result-status-icon,
+.result-status-card.compilation-error .result-status-icon {
+  background: #fee2e2 !important;
+
+  color: #dc2626 !important;
+}
+
+
+/* =========================================================
+   LIMITS
+========================================================= */
+
+.result-status-card.time-limit-exceeded,
+.result-status-card.memory-limit-exceeded {
+  background: #fffbeb !important;
+
+  border-color: #fde68a;
+
+  color: #92400e !important;
+}
+
+.result-status-card.time-limit-exceeded .result-status-icon,
+.result-status-card.memory-limit-exceeded .result-status-icon {
+  background: #fef3c7 !important;
+
+  color: #d97706 !important;
+}
+
+
+/* =========================================================
+   PENDING / RUNNING
+========================================================= */
+
+.result-status-card.pending,
+.result-status-card.running {
+  background: #eff6ff !important;
+
+  border-color: #bfdbfe;
+
+  color: #1d4ed8 !important;
+}
+
+.result-status-card.pending .result-status-icon,
+.result-status-card.running .result-status-icon {
+  background: #dbeafe !important;
+
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   XP
+========================================================= */
+
+.reward-pill {
+  margin-left: auto;
+
+  padding: 4px 7px;
+
+  background: #fef3c7 !important;
+
+  color: #92400e !important;
+
+  border: 1px solid #fde68a;
+
+  border-radius: 999px;
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   METRICS
+========================================================= */
+
+.result-metrics {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 7px;
+
+  margin-bottom: 9px;
+}
+
+.result-metrics > div,
+.result-metrics > span {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+
+  padding: 7px 9px;
+
+  background: #f1f3f5 !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 5px;
+}
+
+.result-metrics span {
+  color: #6b7280 !important;
+
+  font-size: 9px;
+
+  font-weight: 600;
+}
+
+.result-metrics strong {
+  color: #17202a !important;
+
+  font-size: 12px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   RESULT MESSAGE
+========================================================= */
+
+.result-message {
+  margin: 8px 0;
+
+  padding: 9px;
+
+  background: #f3f4f6 !important;
+
+  color: #17202a !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 5px;
+
+  font-family: var(--font-code);
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+  white-space: pre-wrap;
+
+  overflow-x: auto;
+
+  word-break: break-word;
+}
+
+.output-status-message {
+  padding: 8px 10px;
+
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+
+  border-radius: 5px;
+
+  font-size: 10px;
+}
+
+
+/* =========================================================
+   COMPLEXITY
+   ALWAYS LIGHT
+========================================================= */
+
+.complexity-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 8px;
+}
+
+.complexity-card {
+  padding: 12px;
+
+  background: #f1f3f5 !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 6px;
+
+  color: #17202a !important;
+}
+
+.complexity-card span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #6b7280 !important;
+
+  font-size: 10px;
+
+  font-weight: 600;
+}
+
+.complexity-card strong {
+  color: #17202a !important;
+
+  font-family: var(--font-code);
+
+  font-size: 15px;
+
+  font-weight: 600;
+}
+
+.complexity-grid p {
+  grid-column: 1 / -1;
+
+  margin: 0;
+
+  padding: 10px;
+
+  background: #f1f3f5 !important;
+
+  color: #4b5563 !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 6px;
+
+  font-size: 11px;
+
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   SUBMISSION HISTORY
+========================================================= */
+
+.workspace-submissions {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 6px;
+}
+
+.workspace-submission {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 9px 10px;
+
+  background: #ffffff !important;
+
+  border: 1px solid #d7dce2;
+
+  border-radius: 6px;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.workspace-submission:hover {
+  background: #f1f3f5 !important;
+
+  border-color: #c3c9d1;
+}
+
+.workspace-submission > div {
+  min-width: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.workspace-submission strong {
+  color: #17202a !important;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+.submission-history-right {
+  align-items: flex-end;
+}
+
+.submission-history-right span {
+  color: #4b5563 !important;
+
+  font-size: 10px;
+}
+
+.submission-history-right small {
+  color: #6b7280 !important;
+
+  font-size: 9px;
+}
+
+.submission-status-text {
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.empty-box {
+  padding: 25px 15px;
+
+  background: #f1f3f5 !important;
+
+  color: #6b7280 !important;
+
+  border: 1px dashed #c3c9d1;
+
+  border-radius: 6px;
+
+  text-align: center;
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   DIFFICULTY
+========================================================= */
+
+.difficulty-easy,
+.difficulty-medium,
+.difficulty-hard {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 3px 7px;
+
+  border-radius: 4px;
+
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+.difficulty-easy {
+  background: #ecfdf3 !important;
+
+  color: #15803d !important;
+
+  border: 1px solid #bbf7d0;
+}
+
+.difficulty-medium {
+  background: #fffbeb !important;
+
+  color: #b45309 !important;
+
+  border: 1px solid #fde68a;
+}
+
+.difficulty-hard {
+  background: #fef2f2 !important;
+
+  color: #b91c1c !important;
+
+  border: 1px solid #fecaca;
+}
+
+
+/* =========================================================
+   SCROLLBARS
+========================================================= */
+
+.panel-scroll::-webkit-scrollbar,
+.result-body::-webkit-scrollbar,
+.code-editor::-webkit-scrollbar,
+.result-tabs::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.panel-scroll::-webkit-scrollbar-track,
+.result-body::-webkit-scrollbar-track,
+.code-editor::-webkit-scrollbar-track,
+.result-tabs::-webkit-scrollbar-track {
+  background: #eceff1;
+}
+
+.panel-scroll::-webkit-scrollbar-thumb,
+.result-body::-webkit-scrollbar-thumb,
+.code-editor::-webkit-scrollbar-thumb,
+.result-tabs::-webkit-scrollbar-thumb {
+  background: #c5cad1;
+
+  border-radius: 8px;
+}
+
+.panel-scroll::-webkit-scrollbar-thumb:hover,
+.result-body::-webkit-scrollbar-thumb:hover,
+.code-editor::-webkit-scrollbar-thumb:hover,
+.result-tabs::-webkit-scrollbar-thumb:hover {
+  background: #aeb5be;
+}
+
+
+/* =========================================================
+   DARK EDITOR - STRICT ISOLATION
+========================================================= */
+
+/*
+  DO NOT add workspace-level dark styling here.
+
+  These selectors intentionally target ONLY editor elements.
+*/
+
+
+/* ---------------------------------------------------------
+   Dark Monaco container
+--------------------------------------------------------- */
+
+.editor-panel-main.editor-dark .monaco-editor-container,
+.editor-dark .editor-panel-main .monaco-editor-container {
+  background: #1e1e1e !important;
+}
+
+
+/* ---------------------------------------------------------
+   Dark editor toolbar
+   If you want toolbar to remain light, DO NOT change it.
+--------------------------------------------------------- */
+
+/*
+  Toolbar intentionally remains LIGHT.
+
+  This means:
+  - language selector remains light
+  - Run button remains light
+  - editor controls remain light
+*/
+
+
+/* ---------------------------------------------------------
+   Dark old textarea editor
+--------------------------------------------------------- */
+
+.editor-panel-main.editor-dark .code-editor-wrapper,
+.editor-dark .editor-panel-main .code-editor-wrapper {
+  background: #1e2329 !important;
+}
+
+.editor-panel-main.editor-dark .line-numbers,
+.editor-dark .editor-panel-main .line-numbers {
+  background: #181c21 !important;
+
+  color: #6b7280 !important;
+
+  border-color: #343a40 !important;
+}
+
+.editor-panel-main.editor-dark .code-editor,
+.editor-dark .editor-panel-main .code-editor {
+  background: #1e2329 !important;
+
+  color: #e6edf3 !important;
+
+  caret-color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1150px) {
+  .workspace-top {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+  .workspace-top-actions {
+    width: 100%;
+
+    flex-wrap: wrap;
+  }
+
+  .solve-layout {
+    grid-template-columns: 1fr !important;
+
+    grid-template-rows:
+      minmax(400px, auto)
+      5px
+      minmax(550px, auto);
+  }
+
+  .workspace-divider {
+    width: 100%;
+    min-width: 100%;
+
+    height: 5px;
+    min-height: 5px;
+
+    border: none;
+
+    border-top: 1px solid #d7dce2;
+    border-bottom: 1px solid #d7dce2;
+
+    cursor: row-resize;
+  }
+
+  .workspace-divider:focus-visible {
+    box-shadow:
+      inset 0 0 0 2px rgba(37, 99, 235, 0.2);
+  }
+
+  .editor-panel-main {
+    min-height: 550px;
+  }
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+  .workspace-main {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .problem-panel-head h2 {
+    font-size: 19px;
+  }
+
+  .panel-scroll {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .editor-toolbar-main {
+    gap: 7px;
+  }
+
+  .toolbar-group {
+    gap: 4px;
+  }
+
+  .editor-shortcuts-bar {
+    gap: 10px;
+  }
+
+  .editor-shortcuts-bar span:nth-child(3) {
+    display: none;
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 760px) {
+  .workspace-main {
+    padding: 0 6px 6px;
+  }
+
+  .workspace-top {
+    padding: 10px;
+  }
+
+  .workspace-title-line {
+    align-items: flex-start;
+  }
+
+  .workspace-title-line h1 {
+    font-size: 18px;
+  }
+
+  .workspace-top-actions {
+    gap: 5px;
+  }
+
+  .timer-control {
+    min-width: 84px;
+  }
+
+  .workspace-layout-controls {
+    overflow-x: auto;
+
+    white-space: nowrap;
+  }
+
+  .layout-hint {
+    display: none;
+  }
+
+  .panel-scroll {
+    padding: 15px 13px 24px;
+  }
+
+  .problem-panel-head {
+    flex-direction: column;
+  }
+
+  .ghost-link {
+    align-self: flex-start;
+  }
+
+  .workspace-tabs {
+    overflow-x: auto;
+
+    white-space: nowrap;
+  }
+
+  .workspace-tabs button {
+    flex-shrink: 0;
+  }
+
+  .two-detail,
+  .testcase-box {
+    grid-template-columns: 1fr;
+  }
+
+  .result-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .complexity-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .complexity-grid p {
+    grid-column: auto;
+  }
+
+  .editor-toolbar-main {
+    align-items: flex-start;
+
+    flex-wrap: wrap;
+  }
+
+  .editor-toolbar-main > .toolbar-group:last-child {
+    width: 100%;
+  }
+
+  .editor-subtoolbar {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .editor-subtoolbar small {
+    display: none;
+  }
+
+  .editor-shortcuts-bar {
+    display: none;
+  }
+
+  .monaco-editor-container {
+    min-height: 350px;
+  }
+
+  .editor-panel-main {
+    min-height: 550px;
+  }
+
+  .editor-bottom {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    padding: 8px;
+  }
+
+  .editor-bottom-actions {
+    width: 100%;
+  }
+
+  .editor-bottom-actions button {
+    flex: 1;
+  }
+
+  .result-panel {
+    max-height: none;
+  }
+
+  .workspace-submission {
+    align-items: flex-start;
+
+    flex-direction: column;
+  }
+
+  .submission-history-right {
+    width: 100%;
+
+    align-items: flex-start;
+  }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .workspace-main {
+    padding: 0 4px 4px;
+  }
+
+  .workspace-top {
+    padding: 9px;
+  }
+
+  .workspace-title-line h1 {
+    font-size: 16px;
+  }
+
+  .problem-state {
+    width: 22px;
+    height: 22px;
+
+    font-size: 11px;
+  }
+
+  .workspace-meta span {
+    font-size: 9px;
+  }
+
+  .primary-button,
+  .secondary-button {
+    font-size: 11px;
+  }
+
+  .timer-control {
+    padding: 6px 7px;
+  }
+
+  .workspace-alert {
+    padding: 8px 9px;
+
+    font-size: 11px;
+  }
+
+  .workspace-layout-controls {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .panel-scroll {
+    padding: 13px 11px 20px;
+  }
+
+  .problem-panel-head h2 {
+    font-size: 18px;
+  }
+
+  .workspace-detail p {
+    font-size: 12px;
+  }
+
+  .code-block,
+  .workspace-detail pre,
+  .testcase-box pre {
+    font-size: 11px;
+  }
+
+  .code-editor-wrapper {
+    min-height: 280px;
+  }
+
+  .code-editor {
+    min-height: 280px;
+
+    padding: 14px 10px;
+
+    font-size: 11px;
+  }
+
+  .line-numbers {
+    padding-top: 14px;
+
+    font-size: 10px;
+  }
+
+  .monaco-editor-container {
+    min-height: 300px;
+  }
+
+  .result-body {
+    padding: 9px;
+  }
+
+  .result-status-card {
+    align-items: flex-start;
+
+    padding: 8px;
+  }
+
+  .result-status-content strong {
+    font-size: 13px;
+  }
+
+  .reward-pill {
+    font-size: 8px;
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+
+    animation-duration: 0.01ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   PRINT
+========================================================= */
+
+@media print {
+  .workspace-shell {
+    background: #ffffff !important;
+  }
+
+  .workspace-top-actions,
+  .workspace-layout-controls,
+  .editor-toolbar-main,
+  .editor-subtoolbar,
+  .editor-shortcuts-bar,
+  .editor-bottom {
+    display: none;
+  }
+
+  .workspace-main {
+    padding: 0;
+  }
+
+  .solve-layout {
+    display: block;
+
+    border: none;
+
+    box-shadow: none;
+  }
+
+  .problem-panel {
+    width: 100%;
+  }
+
+  .editor-panel-main {
+    display: none;
+  }
+}
+/* =========================================================
+   CODEVIGNEXA — COMPLETE DARK MODE OVERRIDES
+   =========================================================
+
+   ADD THIS BLOCK AT THE VERY END OF THE EXISTING CSS FILE.
+
+   LIGHT MODE:
+   - Existing CSS remains unchanged.
+
+   DARK MODE:
+   - Entire coding workspace becomes dark.
+   - Problem panel becomes dark.
+   - Editor toolbar becomes dark.
+   - Monaco area remains dark.
+   - Result/Test Results become dark.
+   - Output becomes dark.
+   - Complexity becomes dark.
+   - Submission history becomes dark.
+
+   Supports common dark-mode implementations:
+   .dark
+   .theme-dark
+   [data-theme="dark"]
+   [data-mode="dark"]
+   .workspace-shell.editor-dark
+
+========================================================= */
+
+
+/* =========================================================
+   1. DARK MODE ROOT
+========================================================= */
+
+.dark .workspace-shell,
+.theme-dark .workspace-shell,
+[data-theme="dark"] .workspace-shell,
+[data-mode="dark"] .workspace-shell,
+.workspace-shell.editor-dark {
+
+  background: #0f172a !important;
+
+  color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   2. MAIN WORKSPACE
+========================================================= */
+
+.dark .workspace-main,
+.theme-dark .workspace-main,
+[data-theme="dark"] .workspace-main,
+[data-mode="dark"] .workspace-main,
+.workspace-shell.editor-dark .workspace-main {
+
+  background: #0f172a !important;
+
+  color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   3. TOP HEADER
+========================================================= */
+
+.dark .workspace-top,
+.theme-dark .workspace-top,
+[data-theme="dark"] .workspace-top,
+[data-mode="dark"] .workspace-top,
+.workspace-shell.editor-dark .workspace-top {
+
+  background: #111827 !important;
+
+  color: #f3f4f6 !important;
+
+  border-color: #374151 !important;
+
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+
+/* =========================================================
+   4. BREADCRUMBS
+========================================================= */
+
+.dark .breadcrumbs,
+.theme-dark .breadcrumbs,
+[data-theme="dark"] .breadcrumbs,
+[data-mode="dark"] .breadcrumbs,
+.workspace-shell.editor-dark .breadcrumbs {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .breadcrumbs a,
+.theme-dark .breadcrumbs a,
+[data-theme="dark"] .breadcrumbs a,
+[data-mode="dark"] .breadcrumbs a,
+.workspace-shell.editor-dark .breadcrumbs a {
+
+  color: #cbd5e1 !important;
+}
+
+
+.dark .breadcrumbs a:hover,
+.theme-dark .breadcrumbs a:hover,
+[data-theme="dark"] .breadcrumbs a:hover,
+[data-mode="dark"] .breadcrumbs a:hover,
+.workspace-shell.editor-dark .breadcrumbs a:hover {
+
+  color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   5. TITLE
+========================================================= */
+
+.dark .workspace-title-line h1,
+.theme-dark .workspace-title-line h1,
+[data-theme="dark"] .workspace-title-line h1,
+[data-mode="dark"] .workspace-title-line h1,
+.workspace-shell.editor-dark .workspace-title-line h1 {
+
+  color: #f8fafc !important;
+}
+
+
+.dark .problem-state,
+.theme-dark .problem-state,
+[data-theme="dark"] .problem-state,
+[data-mode="dark"] .problem-state,
+.workspace-shell.editor-dark .problem-state {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   6. META / TAGS
+========================================================= */
+
+.dark .workspace-meta span,
+.theme-dark .workspace-meta span,
+[data-theme="dark"] .workspace-meta span,
+[data-mode="dark"] .workspace-meta span,
+.workspace-shell.editor-dark .workspace-meta span {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .workspace-meta .approach-meta,
+.theme-dark .workspace-meta .approach-meta,
+[data-theme="dark"] .workspace-meta .approach-meta,
+[data-mode="dark"] .workspace-meta .approach-meta,
+.workspace-shell.editor-dark .workspace-meta .approach-meta {
+
+  background: #111827 !important;
+
+  color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   7. TIMER
+========================================================= */
+
+.dark .timer-control,
+.theme-dark .timer-control,
+[data-theme="dark"] .timer-control,
+[data-mode="dark"] .timer-control,
+.workspace-shell.editor-dark .timer-control {
+
+  background: #1e293b !important;
+
+  border-color: #475569 !important;
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .timer-control span,
+.theme-dark .timer-control span,
+[data-theme="dark"] .timer-control span,
+[data-mode="dark"] .timer-control span,
+.workspace-shell.editor-dark .timer-control span {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .timer-control strong,
+.theme-dark .timer-control strong,
+[data-theme="dark"] .timer-control strong,
+[data-mode="dark"] .timer-control strong,
+.workspace-shell.editor-dark .timer-control strong {
+
+  color: #f8fafc !important;
+}
+
+
+/* =========================================================
+   8. SECONDARY BUTTONS
+========================================================= */
+
+.dark .secondary-button,
+.theme-dark .secondary-button,
+[data-theme="dark"] .secondary-button,
+[data-mode="dark"] .secondary-button,
+.workspace-shell.editor-dark .secondary-button {
+
+  background: #1e293b !important;
+
+  color: #f1f5f9 !important;
+
+  border-color: #475569 !important;
+}
+
+
+.dark .secondary-button:hover,
+.theme-dark .secondary-button:hover,
+[data-theme="dark"] .secondary-button:hover,
+[data-mode="dark"] .secondary-button:hover,
+.workspace-shell.editor-dark .secondary-button:hover {
+
+  background: #334155 !important;
+
+  color: #ffffff !important;
+
+  border-color: #64748b !important;
+}
+
+
+/* =========================================================
+   9. TIMER RESET
+========================================================= */
+
+.dark .timer-reset,
+.theme-dark .timer-reset,
+[data-theme="dark"] .timer-reset,
+[data-mode="dark"] .timer-reset,
+.workspace-shell.editor-dark .timer-reset {
+
+  color: #cbd5e1 !important;
+}
+
+
+.dark .timer-reset:hover,
+.theme-dark .timer-reset:hover,
+[data-theme="dark"] .timer-reset:hover,
+[data-mode="dark"] .timer-reset:hover,
+.workspace-shell.editor-dark .timer-reset:hover {
+
+  background: #1e293b !important;
+
+  color: #ffffff !important;
+
+  border-color: #475569 !important;
+}
+
+
+/* =========================================================
+   10. ALERTS
+========================================================= */
+
+.dark .alert-error,
+.theme-dark .alert-error,
+[data-theme="dark"] .alert-error,
+[data-mode="dark"] .alert-error,
+.workspace-shell.editor-dark .alert-error {
+
+  background: #3f1d24 !important;
+
+  color: #fca5a5 !important;
+
+  border-color: #7f1d1d !important;
+}
+
+
+.dark .alert-error span,
+.theme-dark .alert-error span,
+[data-theme="dark"] .alert-error span,
+[data-mode="dark"] .alert-error span,
+.workspace-shell.editor-dark .alert-error span {
+
+  background: #4c1d24 !important;
+
+  color: #f87171 !important;
+}
+
+
+.dark .alert-info,
+.theme-dark .alert-info,
+[data-theme="dark"] .alert-info,
+[data-mode="dark"] .alert-info,
+.workspace-shell.editor-dark .alert-info {
+
+  background: #172554 !important;
+
+  color: #93c5fd !important;
+
+  border-color: #1e40af !important;
+}
+
+
+.dark .alert-info span,
+.theme-dark .alert-info span,
+[data-theme="dark"] .alert-info span,
+[data-mode="dark"] .alert-info span,
+.workspace-shell.editor-dark .alert-info span {
+
+  background: #1e3a8a !important;
+
+  color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   11. WORKSPACE CONTROLS
+========================================================= */
+
+.dark .workspace-layout-controls,
+.theme-dark .workspace-layout-controls,
+[data-theme="dark"] .workspace-layout-controls,
+[data-mode="dark"] .workspace-layout-controls,
+.workspace-shell.editor-dark .workspace-layout-controls {
+
+  background: #111827 !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .workspace-control-title,
+.theme-dark .workspace-control-title,
+[data-theme="dark"] .workspace-control-title,
+[data-mode="dark"] .workspace-control-title,
+.workspace-shell.editor-dark .workspace-control-title {
+
+  color: #f1f5f9 !important;
+}
+
+
+.dark .workspace-layout-controls button,
+.theme-dark .workspace-layout-controls button,
+[data-theme="dark"] .workspace-layout-controls button,
+[data-mode="dark"] .workspace-layout-controls button,
+.workspace-shell.editor-dark .workspace-layout-controls button {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: #475569 !important;
+}
+
+
+.dark .workspace-layout-controls button:hover,
+.theme-dark .workspace-layout-controls button:hover,
+[data-theme="dark"] .workspace-layout-controls button:hover,
+[data-mode="dark"] .workspace-layout-controls button:hover,
+.workspace-shell.editor-dark .workspace-layout-controls button:hover {
+
+  background: #334155 !important;
+
+  color: #ffffff !important;
+
+  border-color: #64748b !important;
+}
+
+
+.dark .layout-hint,
+.theme-dark .layout-hint,
+[data-theme="dark"] .layout-hint,
+[data-mode="dark"] .layout-hint,
+.workspace-shell.editor-dark .layout-hint {
+
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   12. MAIN SOLVE LAYOUT
+========================================================= */
+
+.dark .solve-layout,
+.theme-dark .solve-layout,
+[data-theme="dark"] .solve-layout,
+[data-mode="dark"] .solve-layout,
+.workspace-shell.editor-dark .solve-layout {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+
+  border-color: #374151 !important;
+
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+
+/* =========================================================
+   13. PROBLEM PANEL
+========================================================= */
+
+.dark .problem-panel,
+.theme-dark .problem-panel,
+[data-theme="dark"] .problem-panel,
+[data-mode="dark"] .problem-panel,
+.workspace-shell.editor-dark .problem-panel {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .panel-scroll,
+.theme-dark .panel-scroll,
+[data-theme="dark"] .panel-scroll,
+[data-mode="dark"] .panel-scroll,
+.workspace-shell.editor-dark .panel-scroll {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   14. PROBLEM HEADER
+========================================================= */
+
+.dark .eyebrow,
+.theme-dark .eyebrow,
+[data-theme="dark"] .eyebrow,
+[data-mode="dark"] .eyebrow,
+.workspace-shell.editor-dark .eyebrow {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .problem-panel-head h2,
+.theme-dark .problem-panel-head h2,
+[data-theme="dark"] .problem-panel-head h2,
+[data-mode="dark"] .problem-panel-head h2,
+.workspace-shell.editor-dark .problem-panel-head h2 {
+
+  color: #f8fafc !important;
+}
+
+
+.dark .ghost-link,
+.theme-dark .ghost-link,
+[data-theme="dark"] .ghost-link,
+[data-mode="dark"] .ghost-link,
+.workspace-shell.editor-dark .ghost-link {
+
+  color: #cbd5e1 !important;
+}
+
+
+.dark .ghost-link:hover,
+.theme-dark .ghost-link:hover,
+[data-theme="dark"] .ghost-link:hover,
+[data-mode="dark"] .ghost-link:hover,
+.workspace-shell.editor-dark .ghost-link:hover {
+
+  background: #172554 !important;
+
+  color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   15. PROBLEM TABS
+========================================================= */
+
+.dark .workspace-tabs,
+.theme-dark .workspace-tabs,
+[data-theme="dark"] .workspace-tabs,
+[data-mode="dark"] .workspace-tabs,
+.workspace-shell.editor-dark .workspace-tabs {
+
+  background: #111827 !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .workspace-tabs button,
+.theme-dark .workspace-tabs button,
+[data-theme="dark"] .workspace-tabs button,
+[data-mode="dark"] .workspace-tabs button,
+.workspace-shell.editor-dark .workspace-tabs button {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .workspace-tabs button:hover,
+.theme-dark .workspace-tabs button:hover,
+[data-theme="dark"] .workspace-tabs button:hover,
+[data-mode="dark"] .workspace-tabs button:hover,
+.workspace-shell.editor-dark .workspace-tabs button:hover {
+
+  background: #1e293b !important;
+
+  color: #f1f5f9 !important;
+}
+
+
+.dark .workspace-tabs button.active,
+.theme-dark .workspace-tabs button.active,
+[data-theme="dark"] .workspace-tabs button.active,
+[data-mode="dark"] .workspace-tabs button.active,
+.workspace-shell.editor-dark .workspace-tabs button.active {
+
+  color: #60a5fa !important;
+}
+
+
+.dark .tab-count,
+.theme-dark .tab-count,
+[data-theme="dark"] .tab-count,
+[data-mode="dark"] .tab-count,
+.workspace-shell.editor-dark .tab-count {
+
+  background: #1e293b !important;
+
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   16. DESCRIPTION
+========================================================= */
+
+.dark .workspace-detail,
+.theme-dark .workspace-detail,
+[data-theme="dark"] .workspace-detail,
+[data-mode="dark"] .workspace-detail,
+.workspace-shell.editor-dark .workspace-detail {
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .workspace-detail h3,
+.theme-dark .workspace-detail h3,
+[data-theme="dark"] .workspace-detail h3,
+[data-mode="dark"] .workspace-detail h3,
+.workspace-shell.editor-dark .workspace-detail h3 {
+
+  color: #f8fafc !important;
+}
+
+
+.dark .workspace-detail p,
+.theme-dark .workspace-detail p,
+[data-theme="dark"] .workspace-detail p,
+[data-mode="dark"] .workspace-detail p,
+.workspace-shell.editor-dark .workspace-detail p {
+
+  color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   17. CODE BLOCKS
+========================================================= */
+
+.dark .code-block,
+.dark .workspace-detail pre,
+.theme-dark .code-block,
+.theme-dark .workspace-detail pre,
+[data-theme="dark"] .code-block,
+[data-theme="dark"] .workspace-detail pre,
+[data-mode="dark"] .code-block,
+[data-mode="dark"] .workspace-detail pre,
+.workspace-shell.editor-dark .code-block,
+.workspace-shell.editor-dark .workspace-detail pre {
+
+  background: #0f172a !important;
+
+  color: #e2e8f0 !important;
+
+  border-color: #374151 !important;
+}
+
+
+/* =========================================================
+   18. TEST CASE BOXES
+========================================================= */
+
+.dark .testcase-box > div,
+.theme-dark .testcase-box > div,
+[data-theme="dark"] .testcase-box > div,
+[data-mode="dark"] .testcase-box > div,
+.workspace-shell.editor-dark .testcase-box > div {
+
+  background: #1e293b !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .testcase-box span,
+.theme-dark .testcase-box span,
+[data-theme="dark"] .testcase-box span,
+[data-mode="dark"] .testcase-box span,
+.workspace-shell.editor-dark .testcase-box span {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .testcase-box pre,
+.theme-dark .testcase-box pre,
+[data-theme="dark"] .testcase-box pre,
+[data-mode="dark"] .testcase-box pre,
+.workspace-shell.editor-dark .testcase-box pre {
+
+  color: #e2e8f0 !important;
+
+  background: transparent !important;
+}
+
+
+/* =========================================================
+   19. TAGS
+========================================================= */
+
+.dark .tag,
+.theme-dark .tag,
+[data-theme="dark"] .tag,
+[data-mode="dark"] .tag,
+.workspace-shell.editor-dark .tag {
+
+  background: #172554 !important;
+
+  color: #93c5fd !important;
+
+  border-color: #1e40af !important;
+}
+
+
+.dark .tag.muted,
+.theme-dark .tag.muted,
+[data-theme="dark"] .tag.muted,
+[data-mode="dark"] .tag.muted,
+.workspace-shell.editor-dark .tag.muted {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: #475569 !important;
+}
+
+
+/* =========================================================
+   20. RESIZABLE DIVIDER
+========================================================= */
+
+.dark .workspace-divider,
+.theme-dark .workspace-divider,
+[data-theme="dark"] .workspace-divider,
+[data-mode="dark"] .workspace-divider,
+.workspace-shell.editor-dark .workspace-divider {
+
+  background: #1e293b !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .workspace-divider:hover,
+.theme-dark .workspace-divider:hover,
+[data-theme="dark"] .workspace-divider:hover,
+[data-mode="dark"] .workspace-divider:hover,
+.workspace-shell.editor-dark .workspace-divider:hover {
+
+  background: #334155 !important;
+}
+
+
+.dark .workspace-divider:active,
+.theme-dark .workspace-divider:active,
+[data-theme="dark"] .workspace-divider:active,
+[data-mode="dark"] .workspace-divider:active,
+.workspace-shell.editor-dark .workspace-divider:active {
+
+  background: #475569 !important;
+}
+
+
+/* =========================================================
+   21. EDITOR MAIN PANEL
+========================================================= */
+
+.dark .editor-panel-main,
+.theme-dark .editor-panel-main,
+[data-theme="dark"] .editor-panel-main,
+[data-mode="dark"] .editor-panel-main,
+.workspace-shell.editor-dark .editor-panel-main {
+
+  background: #0f172a !important;
+
+  color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   22. EDITOR TOOLBAR
+========================================================= */
+
+.dark .editor-toolbar-main,
+.theme-dark .editor-toolbar-main,
+[data-theme="dark"] .editor-toolbar-main,
+[data-mode="dark"] .editor-toolbar-main,
+.workspace-shell.editor-dark .editor-toolbar-main {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .code-label,
+.theme-dark .code-label,
+[data-theme="dark"] .code-label,
+[data-mode="dark"] .code-label,
+.workspace-shell.editor-dark .code-label {
+
+  color: #f1f5f9 !important;
+}
+
+
+/* =========================================================
+   23. LANGUAGE SELECT
+========================================================= */
+
+.dark .editor-toolbar-main select,
+.theme-dark .editor-toolbar-main select,
+[data-theme="dark"] .editor-toolbar-main select,
+[data-mode="dark"] .editor-toolbar-main select,
+.workspace-shell.editor-dark .editor-toolbar-main select {
+
+  background: #1e293b !important;
+
+  color: #f1f5f9 !important;
+
+  border-color: #475569 !important;
+}
+
+
+.dark .editor-toolbar-main select option,
+.theme-dark .editor-toolbar-main select option,
+[data-theme="dark"] .editor-toolbar-main select option,
+[data-mode="dark"] .editor-toolbar-main select option,
+.workspace-shell.editor-dark .editor-toolbar-main select option {
+
+  background: #1e293b !important;
+
+  color: #f1f5f9 !important;
+}
+
+
+/* =========================================================
+   24. EDITOR LIVE STATUS
+========================================================= */
+
+.dark .editor-live,
+.theme-dark .editor-live,
+[data-theme="dark"] .editor-live,
+[data-mode="dark"] .editor-live,
+.workspace-shell.editor-dark .editor-live {
+
+  color: #60a5fa !important;
+}
+
+
+.dark .live-dot,
+.theme-dark .live-dot,
+[data-theme="dark"] .live-dot,
+[data-mode="dark"] .live-dot,
+.workspace-shell.editor-dark .live-dot {
+
+  background: #60a5fa !important;
+}
+
+
+/* =========================================================
+   25. EDITOR TOOLBAR BUTTONS
+========================================================= */
+
+.dark .editor-toolbar-main button,
+.theme-dark .editor-toolbar-main button,
+[data-theme="dark"] .editor-toolbar-main button,
+[data-mode="dark"] .editor-toolbar-main button,
+.workspace-shell.editor-dark .editor-toolbar-main button {
+
+  background: transparent !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: transparent !important;
+}
+
+
+.dark .editor-toolbar-main button:hover,
+.dark .editor-toolbar-main button.toolbar-selected,
+.theme-dark .editor-toolbar-main button:hover,
+.theme-dark .editor-toolbar-main button.toolbar-selected,
+[data-theme="dark"] .editor-toolbar-main button:hover,
+[data-theme="dark"] .editor-toolbar-main button.toolbar-selected,
+[data-mode="dark"] .editor-toolbar-main button:hover,
+[data-mode="dark"] .editor-toolbar-main button.toolbar-selected,
+.workspace-shell.editor-dark .editor-toolbar-main button:hover,
+.workspace-shell.editor-dark .editor-toolbar-main button.toolbar-selected {
+
+  background: #1e293b !important;
+
+  color: #f8fafc !important;
+
+  border-color: #475569 !important;
+}
+
+
+.dark .editor-toolbar-main button.toolbar-selected,
+.theme-dark .editor-toolbar-main button.toolbar-selected,
+[data-theme="dark"] .editor-toolbar-main button.toolbar-selected,
+[data-mode="dark"] .editor-toolbar-main button.toolbar-selected,
+.workspace-shell.editor-dark .editor-toolbar-main button.toolbar-selected {
+
+  color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   26. EDITOR SUB TOOLBAR
+========================================================= */
+
+.dark .editor-subtoolbar,
+.theme-dark .editor-subtoolbar,
+[data-theme="dark"] .editor-subtoolbar,
+[data-mode="dark"] .editor-subtoolbar,
+.workspace-shell.editor-dark .editor-subtoolbar {
+
+  background: #0f172a !important;
+
+  color: #94a3b8 !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .editor-subtoolbar strong,
+.theme-dark .editor-subtoolbar strong,
+[data-theme="dark"] .editor-subtoolbar strong,
+[data-mode="dark"] .editor-subtoolbar strong,
+.workspace-shell.editor-dark .editor-subtoolbar strong {
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .editor-subtoolbar small,
+.theme-dark .editor-subtoolbar small,
+[data-theme="dark"] .editor-subtoolbar small,
+[data-mode="dark"] .editor-subtoolbar small,
+.workspace-shell.editor-dark .editor-subtoolbar small {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .editor-subtoolbar button,
+.theme-dark .editor-subtoolbar button,
+[data-theme="dark"] .editor-subtoolbar button,
+[data-mode="dark"] .editor-subtoolbar button,
+.workspace-shell.editor-dark .editor-subtoolbar button {
+
+  color: #cbd5e1 !important;
+
+  background: transparent !important;
+}
+
+
+.dark .editor-subtoolbar button:hover,
+.theme-dark .editor-subtoolbar button:hover,
+[data-theme="dark"] .editor-subtoolbar button:hover,
+[data-mode="dark"] .editor-subtoolbar button:hover,
+.workspace-shell.editor-dark .editor-subtoolbar button:hover {
+
+  background: #1e293b !important;
+
+  color: #ffffff !important;
+
+  border-color: #475569 !important;
+}
+
+
+/* =========================================================
+   27. MONACO EDITOR
+========================================================= */
+
+.dark .monaco-editor-container,
+.theme-dark .monaco-editor-container,
+[data-theme="dark"] .monaco-editor-container,
+[data-mode="dark"] .monaco-editor-container,
+.workspace-shell.editor-dark .monaco-editor-container {
+
+  background: #1e1e1e !important;
+
+  border-color: #333333 !important;
+}
+
+
+/* =========================================================
+   28. MONACO BACKGROUND SAFETY
+========================================================= */
+
+.dark .monaco-editor-container .monaco-editor,
+.theme-dark .monaco-editor-container .monaco-editor,
+[data-theme="dark"] .monaco-editor-container .monaco-editor,
+[data-mode="dark"] .monaco-editor-container .monaco-editor,
+.workspace-shell.editor-dark .monaco-editor-container .monaco-editor {
+
+  background: #1e1e1e !important;
+}
+
+
+/* =========================================================
+   29. OLD TEXTAREA EDITOR
+========================================================= */
+
+.dark .code-editor-wrapper,
+.theme-dark .code-editor-wrapper,
+[data-theme="dark"] .code-editor-wrapper,
+[data-mode="dark"] .code-editor-wrapper,
+.workspace-shell.editor-dark .code-editor-wrapper {
+
+  background: #1e2329 !important;
+}
+
+
+.dark .line-numbers,
+.theme-dark .line-numbers,
+[data-theme="dark"] .line-numbers,
+[data-mode="dark"] .line-numbers,
+.workspace-shell.editor-dark .line-numbers {
+
+  background: #181c21 !important;
+
+  color: #6b7280 !important;
+
+  border-color: #343a40 !important;
+}
+
+
+.dark .code-editor,
+.theme-dark .code-editor,
+[data-theme="dark"] .code-editor,
+[data-mode="dark"] .code-editor,
+.workspace-shell.editor-dark .code-editor {
+
+  background: #1e2329 !important;
+
+  color: #e6edf3 !important;
+
+  caret-color: #60a5fa !important;
+}
+
+
+.dark .code-editor::selection,
+.theme-dark .code-editor::selection,
+[data-theme="dark"] .code-editor::selection,
+[data-mode="dark"] .code-editor::selection,
+.workspace-shell.editor-dark .code-editor::selection {
+
+  background: #374151 !important;
+}
+
+
+.dark .code-editor::placeholder,
+.theme-dark .code-editor::placeholder,
+[data-theme="dark"] .code-editor::placeholder,
+[data-mode="dark"] .code-editor::placeholder,
+.workspace-shell.editor-dark .code-editor::placeholder {
+
+  color: #6b7280 !important;
+}
+
+
+/* =========================================================
+   30. SHORTCUT BAR
+========================================================= */
+
+.dark .editor-shortcuts-bar,
+.theme-dark .editor-shortcuts-bar,
+[data-theme="dark"] .editor-shortcuts-bar,
+[data-mode="dark"] .editor-shortcuts-bar,
+.workspace-shell.editor-dark .editor-shortcuts-bar {
+
+  background: #181818 !important;
+
+  color: #a1a1aa !important;
+
+  border-color: #333333 !important;
+}
+
+
+.dark .editor-shortcuts-bar kbd,
+.theme-dark .editor-shortcuts-bar kbd,
+[data-theme="dark"] .editor-shortcuts-bar kbd,
+[data-mode="dark"] .editor-shortcuts-bar kbd,
+.workspace-shell.editor-dark .editor-shortcuts-bar kbd {
+
+  background: #27272a !important;
+
+  color: #e4e4e7 !important;
+
+  border-color: #52525b !important;
+}
+
+
+/* =========================================================
+   31. EDITOR BOTTOM
+========================================================= */
+
+.dark .editor-bottom,
+.theme-dark .editor-bottom,
+[data-theme="dark"] .editor-bottom,
+[data-mode="dark"] .editor-bottom,
+.workspace-shell.editor-dark .editor-bottom {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .muted-text,
+.theme-dark .muted-text,
+[data-theme="dark"] .muted-text,
+[data-mode="dark"] .muted-text,
+.workspace-shell.editor-dark .muted-text {
+
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   32. RESULT PANEL
+========================================================= */
+
+.dark .result-panel,
+.theme-dark .result-panel,
+[data-theme="dark"] .result-panel,
+[data-mode="dark"] .result-panel,
+.workspace-shell.editor-dark .result-panel {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+
+  border-color: #374151 !important;
+}
+
+
+/* =========================================================
+   33. RESULT TABS
+========================================================= */
+
+.dark .result-tabs,
+.theme-dark .result-tabs,
+[data-theme="dark"] .result-tabs,
+[data-mode="dark"] .result-tabs,
+.workspace-shell.editor-dark .result-tabs {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .result-tabs button,
+.theme-dark .result-tabs button,
+[data-theme="dark"] .result-tabs button,
+[data-mode="dark"] .result-tabs button,
+.workspace-shell.editor-dark .result-tabs button {
+
+  color: #94a3b8 !important;
+
+  background: transparent !important;
+}
+
+
+.dark .result-tabs button:hover,
+.theme-dark .result-tabs button:hover,
+[data-theme="dark"] .result-tabs button:hover,
+[data-mode="dark"] .result-tabs button:hover,
+.workspace-shell.editor-dark .result-tabs button:hover {
+
+  color: #f1f5f9 !important;
+
+  background: #334155 !important;
+}
+
+
+.dark .result-tabs button.active,
+.theme-dark .result-tabs button.active,
+[data-theme="dark"] .result-tabs button.active,
+[data-mode="dark"] .result-tabs button.active,
+.workspace-shell.editor-dark .result-tabs button.active {
+
+  color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   34. RESULT BODY
+========================================================= */
+
+.dark .result-body,
+.theme-dark .result-body,
+[data-theme="dark"] .result-body,
+[data-mode="dark"] .result-body,
+.workspace-shell.editor-dark .result-body {
+
+  background: #111827 !important;
+
+  color: #e5e7eb !important;
+}
+
+
+/* =========================================================
+   35. EMPTY RESULT
+========================================================= */
+
+.dark .submission-result-empty,
+.theme-dark .submission-result-empty,
+[data-theme="dark"] .submission-result-empty,
+[data-mode="dark"] .submission-result-empty,
+.workspace-shell.editor-dark .submission-result-empty {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .submission-result-empty strong,
+.theme-dark .submission-result-empty strong,
+[data-theme="dark"] .submission-result-empty strong,
+[data-mode="dark"] .submission-result-empty strong,
+.workspace-shell.editor-dark .submission-result-empty strong {
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .empty-result-icon,
+.theme-dark .empty-result-icon,
+[data-theme="dark"] .empty-result-icon,
+[data-mode="dark"] .empty-result-icon,
+.workspace-shell.editor-dark .empty-result-icon {
+
+  background: #1e293b !important;
+
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   36. RESULT STATUS CARD
+========================================================= */
+
+.dark .result-status-card,
+.theme-dark .result-status-card,
+[data-theme="dark"] .result-status-card,
+[data-mode="dark"] .result-status-card,
+.workspace-shell.editor-dark .result-status-card {
+
+  background: #1e293b !important;
+
+  border-color: #475569 !important;
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .result-status-content strong,
+.theme-dark .result-status-content strong,
+[data-theme="dark"] .result-status-content strong,
+[data-mode="dark"] .result-status-content strong,
+.workspace-shell.editor-dark .result-status-content strong {
+
+  color: inherit !important;
+}
+
+
+.dark .result-status-content span,
+.theme-dark .result-status-content span,
+[data-theme="dark"] .result-status-content span,
+[data-mode="dark"] .result-status-content span,
+.workspace-shell.editor-dark .result-status-content span {
+
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   37. ACCEPTED
+========================================================= */
+
+.dark .result-status-card.accepted,
+.theme-dark .result-status-card.accepted,
+[data-theme="dark"] .result-status-card.accepted,
+[data-mode="dark"] .result-status-card.accepted,
+.workspace-shell.editor-dark .result-status-card.accepted {
+
+  background: #052e16 !important;
+
+  border-color: #166534 !important;
+
+  color: #86efac !important;
+}
+
+
+.dark .result-status-card.accepted .result-status-icon,
+.theme-dark .result-status-card.accepted .result-status-icon,
+[data-theme="dark"] .result-status-card.accepted .result-status-icon,
+[data-mode="dark"] .result-status-card.accepted .result-status-icon,
+.workspace-shell.editor-dark .result-status-card.accepted .result-status-icon {
+
+  background: #14532d !important;
+
+  color: #4ade80 !important;
+}
+
+
+/* =========================================================
+   38. WRONG ANSWER
+========================================================= */
+
+.dark .result-status-card.wrong-answer,
+.theme-dark .result-status-card.wrong-answer,
+[data-theme="dark"] .result-status-card.wrong-answer,
+[data-mode="dark"] .result-status-card.wrong-answer,
+.workspace-shell.editor-dark .result-status-card.wrong-answer {
+
+  background: #450a0a !important;
+
+  border-color: #991b1b !important;
+
+  color: #fca5a5 !important;
+}
+
+
+.dark .result-status-card.wrong-answer .result-status-icon,
+.theme-dark .result-status-card.wrong-answer .result-status-icon,
+[data-theme="dark"] .result-status-card.wrong-answer .result-status-icon,
+[data-mode="dark"] .result-status-card.wrong-answer .result-status-icon,
+.workspace-shell.editor-dark .result-status-card.wrong-answer .result-status-icon {
+
+  background: #7f1d1d !important;
+
+  color: #f87171 !important;
+}
+
+
+/* =========================================================
+   39. RUNTIME / COMPILATION ERROR
+========================================================= */
+
+.dark .result-status-card.runtime-error,
+.dark .result-status-card.compilation-error,
+.theme-dark .result-status-card.runtime-error,
+.theme-dark .result-status-card.compilation-error,
+[data-theme="dark"] .result-status-card.runtime-error,
+[data-theme="dark"] .result-status-card.compilation-error,
+[data-mode="dark"] .result-status-card.runtime-error,
+[data-mode="dark"] .result-status-card.compilation-error,
+.workspace-shell.editor-dark .result-status-card.runtime-error,
+.workspace-shell.editor-dark .result-status-card.compilation-error {
+
+  background: #450a0a !important;
+
+  border-color: #991b1b !important;
+
+  color: #fca5a5 !important;
+}
+
+
+/* =========================================================
+   40. TIME / MEMORY LIMIT
+========================================================= */
+
+.dark .result-status-card.time-limit-exceeded,
+.dark .result-status-card.memory-limit-exceeded,
+.theme-dark .result-status-card.time-limit-exceeded,
+.theme-dark .result-status-card.memory-limit-exceeded,
+[data-theme="dark"] .result-status-card.time-limit-exceeded,
+[data-theme="dark"] .result-status-card.memory-limit-exceeded,
+[data-mode="dark"] .result-status-card.time-limit-exceeded,
+[data-mode="dark"] .result-status-card.memory-limit-exceeded,
+.workspace-shell.editor-dark .result-status-card.time-limit-exceeded,
+.workspace-shell.editor-dark .result-status-card.memory-limit-exceeded {
+
+  background: #422006 !important;
+
+  border-color: #92400e !important;
+
+  color: #fcd34d !important;
+}
+
+
+/* =========================================================
+   41. PENDING / RUNNING
+========================================================= */
+
+.dark .result-status-card.pending,
+.dark .result-status-card.running,
+.theme-dark .result-status-card.pending,
+.theme-dark .result-status-card.running,
+[data-theme="dark"] .result-status-card.pending,
+[data-theme="dark"] .result-status-card.running,
+[data-mode="dark"] .result-status-card.pending,
+[data-mode="dark"] .result-status-card.running,
+.workspace-shell.editor-dark .result-status-card.pending,
+.workspace-shell.editor-dark .result-status-card.running {
+
+  background: #172554 !important;
+
+  border-color: #1e40af !important;
+
+  color: #93c5fd !important;
+}
+
+
+/* =========================================================
+   42. XP REWARD
+========================================================= */
+
+.dark .reward-pill,
+.theme-dark .reward-pill,
+[data-theme="dark"] .reward-pill,
+[data-mode="dark"] .reward-pill,
+.workspace-shell.editor-dark .reward-pill {
+
+  background: #422006 !important;
+
+  color: #fcd34d !important;
+
+  border-color: #92400e !important;
+}
+
+
+/* =========================================================
+   43. RESULT METRICS
+========================================================= */
+
+.dark .result-metrics > div,
+.dark .result-metrics > span,
+.theme-dark .result-metrics > div,
+.theme-dark .result-metrics > span,
+[data-theme="dark"] .result-metrics > div,
+[data-theme="dark"] .result-metrics > span,
+[data-mode="dark"] .result-metrics > div,
+[data-mode="dark"] .result-metrics > span,
+.workspace-shell.editor-dark .result-metrics > div,
+.workspace-shell.editor-dark .result-metrics > span {
+
+  background: #1e293b !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .result-metrics span,
+.theme-dark .result-metrics span,
+[data-theme="dark"] .result-metrics span,
+[data-mode="dark"] .result-metrics span,
+.workspace-shell.editor-dark .result-metrics span {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .result-metrics strong,
+.theme-dark .result-metrics strong,
+[data-theme="dark"] .result-metrics strong,
+[data-mode="dark"] .result-metrics strong,
+.workspace-shell.editor-dark .result-metrics strong {
+
+  color: #f1f5f9 !important;
+}
+
+
+/* =========================================================
+   44. RESULT MESSAGE / OUTPUT
+========================================================= */
+
+.dark .result-message,
+.theme-dark .result-message,
+[data-theme="dark"] .result-message,
+[data-mode="dark"] .result-message,
+.workspace-shell.editor-dark .result-message {
+
+  background: #0f172a !important;
+
+  color: #e2e8f0 !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .output-status-message,
+.theme-dark .output-status-message,
+[data-theme="dark"] .output-status-message,
+[data-mode="dark"] .output-status-message,
+.workspace-shell.editor-dark .output-status-message {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+}
+
+
+/* =========================================================
+   45. COMPLEXITY
+========================================================= */
+
+.dark .complexity-card,
+.theme-dark .complexity-card,
+[data-theme="dark"] .complexity-card,
+[data-mode="dark"] .complexity-card,
+.workspace-shell.editor-dark .complexity-card {
+
+  background: #1e293b !important;
+
+  border-color: #374151 !important;
+
+  color: #e5e7eb !important;
+}
+
+
+.dark .complexity-card span,
+.theme-dark .complexity-card span,
+[data-theme="dark"] .complexity-card span,
+[data-mode="dark"] .complexity-card span,
+.workspace-shell.editor-dark .complexity-card span {
+
+  color: #94a3b8 !important;
+}
+
+
+.dark .complexity-card strong,
+.theme-dark .complexity-card strong,
+[data-theme="dark"] .complexity-card strong,
+[data-mode="dark"] .complexity-card strong,
+.workspace-shell.editor-dark .complexity-card strong {
+
+  color: #f1f5f9 !important;
+}
+
+
+.dark .complexity-grid p,
+.theme-dark .complexity-grid p,
+[data-theme="dark"] .complexity-grid p,
+[data-mode="dark"] .complexity-grid p,
+.workspace-shell.editor-dark .complexity-grid p {
+
+  background: #1e293b !important;
+
+  color: #cbd5e1 !important;
+
+  border-color: #374151 !important;
+}
+
+
+/* =========================================================
+   46. SUBMISSION HISTORY
+========================================================= */
+
+.dark .workspace-submission,
+.theme-dark .workspace-submission,
+[data-theme="dark"] .workspace-submission,
+[data-mode="dark"] .workspace-submission,
+.workspace-shell.editor-dark .workspace-submission {
+
+  background: #1e293b !important;
+
+  border-color: #374151 !important;
+}
+
+
+.dark .workspace-submission:hover,
+.theme-dark .workspace-submission:hover,
+[data-theme="dark"] .workspace-submission:hover,
+[data-mode="dark"] .workspace-submission:hover,
+.workspace-shell.editor-dark .workspace-submission:hover {
+
+  background: #334155 !important;
+
+  border-color: #475569 !important;
+}
+
+
+.dark .workspace-submission strong,
+.theme-dark .workspace-submission strong,
+[data-theme="dark"] .workspace-submission strong,
+[data-mode="dark"] .workspace-submission strong,
+.workspace-shell.editor-dark .workspace-submission strong {
+
+  color: #f1f5f9 !important;
+}
+
+
+.dark .submission-history-right span,
+.theme-dark .submission-history-right span,
+[data-theme="dark"] .submission-history-right span,
+[data-mode="dark"] .submission-history-right span,
+.workspace-shell.editor-dark .submission-history-right span {
+
+  color: #cbd5e1 !important;
+}
+
+
+.dark .submission-history-right small,
+.theme-dark .submission-history-right small,
+[data-theme="dark"] .submission-history-right small,
+[data-mode="dark"] .submission-history-right small,
+.workspace-shell.editor-dark .submission-history-right small {
+
+  color: #94a3b8 !important;
+}
+
+
+/* =========================================================
+   47. EMPTY BOX
+========================================================= */
+
+.dark .empty-box,
+.theme-dark .empty-box,
+[data-theme="dark"] .empty-box,
+[data-mode="dark"] .empty-box,
+.workspace-shell.editor-dark .empty-box {
+
+  background: #1e293b !important;
+
+  color: #94a3b8 !important;
+
+  border-color: #475569 !important;
+}
+
+
+/* =========================================================
+   48. DIFFICULTY BADGES
+========================================================= */
+
+.dark .difficulty-easy,
+.theme-dark .difficulty-easy,
+[data-theme="dark"] .difficulty-easy,
+[data-mode="dark"] .difficulty-easy,
+.workspace-shell.editor-dark .difficulty-easy {
+
+  background: #052e16 !important;
+
+  color: #86efac !important;
+
+  border-color: #166534 !important;
+}
+
+
+.dark .difficulty-medium,
+.theme-dark .difficulty-medium,
+[data-theme="dark"] .difficulty-medium,
+[data-mode="dark"] .difficulty-medium,
+.workspace-shell.editor-dark .difficulty-medium {
+
+  background: #422006 !important;
+
+  color: #fcd34d !important;
+
+  border-color: #92400e !important;
+}
+
+
+.dark .difficulty-hard,
+.theme-dark .difficulty-hard,
+[data-theme="dark"] .difficulty-hard,
+[data-mode="dark"] .difficulty-hard,
+.workspace-shell.editor-dark .difficulty-hard {
+
+  background: #450a0a !important;
+
+  color: #fca5a5 !important;
+
+  border-color: #991b1b !important;
+}
+
+
+/* =========================================================
+   49. DARK SCROLLBARS
+========================================================= */
+
+.dark .panel-scroll::-webkit-scrollbar-track,
+.dark .result-body::-webkit-scrollbar-track,
+.dark .code-editor::-webkit-scrollbar-track,
+.dark .result-tabs::-webkit-scrollbar-track,
+.theme-dark .panel-scroll::-webkit-scrollbar-track,
+.theme-dark .result-body::-webkit-scrollbar-track,
+.theme-dark .code-editor::-webkit-scrollbar-track,
+.theme-dark .result-tabs::-webkit-scrollbar-track,
+[data-theme="dark"] .panel-scroll::-webkit-scrollbar-track,
+[data-theme="dark"] .result-body::-webkit-scrollbar-track,
+[data-theme="dark"] .code-editor::-webkit-scrollbar-track,
+[data-theme="dark"] .result-tabs::-webkit-scrollbar-track,
+[data-mode="dark"] .panel-scroll::-webkit-scrollbar-track,
+[data-mode="dark"] .result-body::-webkit-scrollbar-track,
+[data-mode="dark"] .code-editor::-webkit-scrollbar-track,
+[data-mode="dark"] .result-tabs::-webkit-scrollbar-track,
+.workspace-shell.editor-dark .panel-scroll::-webkit-scrollbar-track,
+.workspace-shell.editor-dark .result-body::-webkit-scrollbar-track,
+.workspace-shell.editor-dark .code-editor::-webkit-scrollbar-track,
+.workspace-shell.editor-dark .result-tabs::-webkit-scrollbar-track {
+
+  background: #111827 !important;
+}
+
+
+.dark .panel-scroll::-webkit-scrollbar-thumb,
+.dark .result-body::-webkit-scrollbar-thumb,
+.dark .code-editor::-webkit-scrollbar-thumb,
+.dark .result-tabs::-webkit-scrollbar-thumb,
+.theme-dark .panel-scroll::-webkit-scrollbar-thumb,
+.theme-dark .result-body::-webkit-scrollbar-thumb,
+.theme-dark .code-editor::-webkit-scrollbar-thumb,
+.theme-dark .result-tabs::-webkit-scrollbar-thumb,
+[data-theme="dark"] .panel-scroll::-webkit-scrollbar-thumb,
+[data-theme="dark"] .result-body::-webkit-scrollbar-thumb,
+[data-theme="dark"] .code-editor::-webkit-scrollbar-thumb,
+[data-theme="dark"] .result-tabs::-webkit-scrollbar-thumb,
+[data-mode="dark"] .panel-scroll::-webkit-scrollbar-thumb,
+[data-mode="dark"] .result-body::-webkit-scrollbar-thumb,
+[data-mode="dark"] .code-editor::-webkit-scrollbar-thumb,
+[data-mode="dark"] .result-tabs::-webkit-scrollbar-thumb,
+.workspace-shell.editor-dark .panel-scroll::-webkit-scrollbar-thumb,
+.workspace-shell.editor-dark .result-body::-webkit-scrollbar-thumb,
+.workspace-shell.editor-dark .code-editor::-webkit-scrollbar-thumb,
+.workspace-shell.editor-dark .result-tabs::-webkit-scrollbar-thumb {
+
+  background: #475569 !important;
+
+  border-radius: 8px;
+}
+
+
+.dark .panel-scroll::-webkit-scrollbar-thumb:hover,
+.dark .result-body::-webkit-scrollbar-thumb:hover,
+.dark .code-editor::-webkit-scrollbar-thumb:hover,
+.dark .result-tabs::-webkit-scrollbar-thumb:hover,
+.theme-dark .panel-scroll::-webkit-scrollbar-thumb:hover,
+.theme-dark .result-body::-webkit-scrollbar-thumb:hover,
+.theme-dark .code-editor::-webkit-scrollbar-thumb:hover,
+.theme-dark .result-tabs::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .panel-scroll::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .result-body::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .code-editor::-webkit-scrollbar-thumb:hover,
+[data-theme="dark"] .result-tabs::-webkit-scrollbar-thumb:hover,
+[data-mode="dark"] .panel-scroll::-webkit-scrollbar-thumb:hover,
+[data-mode="dark"] .result-body::-webkit-scrollbar-thumb:hover,
+[data-mode="dark"] .code-editor::-webkit-scrollbar-thumb:hover,
+[data-mode="dark"] .result-tabs::-webkit-scrollbar-thumb:hover,
+.workspace-shell.editor-dark .panel-scroll::-webkit-scrollbar-thumb:hover,
+.workspace-shell.editor-dark .result-body::-webkit-scrollbar-thumb:hover,
+.workspace-shell.editor-dark .code-editor::-webkit-scrollbar-thumb:hover,
+.workspace-shell.editor-dark .result-tabs::-webkit-scrollbar-thumb:hover {
+
+  background: #64748b !important;
+}
+
+
+/* =========================================================
+   50. DARK MODE FOCUS
+========================================================= */
+
+.dark .monaco-editor-container:focus-within,
+.theme-dark .monaco-editor-container:focus-within,
+[data-theme="dark"] .monaco-editor-container:focus-within,
+[data-mode="dark"] .monaco-editor-container:focus-within,
+.workspace-shell.editor-dark .monaco-editor-container:focus-within {
+
+  box-shadow:
+    inset 0 0 0 1px rgba(96, 165, 250, 0.35) !important;
+}
+
+
+/* =========================================================
+   51. DARK MODE MOBILE DIVIDER
+========================================================= */
+
+@media (max-width: 1150px) {
+
+  .dark .workspace-divider,
+  .theme-dark .workspace-divider,
+  [data-theme="dark"] .workspace-divider,
+  [data-mode="dark"] .workspace-divider,
+  .workspace-shell.editor-dark .workspace-divider {
+
+    border-top-color: #374151 !important;
+
+    border-bottom-color: #374151 !important;
+  }
+}
+
+
+/* =========================================================
+   52. DARK MODE GLOBAL TEXT SAFETY
+========================================================= */
+
+.dark .workspace-shell *,
+.theme-dark .workspace-shell *,
+[data-theme="dark"] .workspace-shell *,
+[data-mode="dark"] .workspace-shell *,
+.workspace-shell.editor-dark * {
+
+  scrollbar-color: #475569 #111827;
+}
+
+
+/* =========================================================
+   END OF DARK MODE
+========================================================= */
+/* =========================================================
+   FINAL FIX — MONACO DARK MODE MUST NOT DARKEN THE WEBSITE
+
+   IMPORTANT:
+   - Website can be LIGHT
+   - Problem panel stays LIGHT
+   - Problem description stays LIGHT
+   - Problem tabs stay LIGHT
+   - Examples stay LIGHT
+   - Constraints stay LIGHT
+   - Result/Test Results stay LIGHT
+   - Output stays LIGHT
+   - Complexity stays LIGHT
+   - Submission history stays LIGHT
+   - ONLY Monaco/code editor becomes DARK
+========================================================= */
+
+
+/* =========================================================
+   1. FORCE WORKSPACE SHELL TO LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark,
+.editor-dark.workspace-shell {
+  background: #f3f4f6 !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   2. FORCE MAIN WORKSPACE TO LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-main,
+.editor-dark.workspace-shell .workspace-main {
+  background: #f3f4f6 !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   3. FORCE HEADER TO LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-top,
+.editor-dark.workspace-shell .workspace-top {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   4. FORCE WORKSPACE CONTROLS TO LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-layout-controls,
+.editor-dark.workspace-shell .workspace-layout-controls {
+  background: #f1f3f5 !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   5. FORCE ENTIRE SOLVE LAYOUT TO LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .solve-layout,
+.editor-dark.workspace-shell .solve-layout {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   6. PROBLEM PANEL — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel,
+.editor-dark.workspace-shell .problem-panel {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   7. PROBLEM SCROLL AREA — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .panel-scroll,
+.editor-dark.workspace-shell .panel-scroll {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   8. PROBLEM HEADER — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel-head,
+.editor-dark.workspace-shell .problem-panel-head {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   9. PROBLEM TITLE — ALWAYS DARK TEXT
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel-head h2,
+.editor-dark.workspace-shell .problem-panel-head h2 {
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   10. DESCRIPTION / CONTENT — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-detail,
+.editor-dark.workspace-shell .workspace-detail {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .workspace-detail h3,
+.editor-dark.workspace-shell .workspace-detail h3 {
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .workspace-detail p,
+.editor-dark.workspace-shell .workspace-detail p {
+  color: #4b5563 !important;
+}
+
+
+/* =========================================================
+   11. PROBLEM TABS — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-tabs,
+.editor-dark.workspace-shell .workspace-tabs {
+  background: #ffffff !important;
+  color: #4b5563 !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .workspace-tabs button,
+.editor-dark.workspace-shell .workspace-tabs button {
+  background: transparent !important;
+  color: #4b5563 !important;
+}
+
+.workspace-shell.editor-dark .workspace-tabs button:hover,
+.editor-dark.workspace-shell .workspace-tabs button:hover {
+  background: #f1f3f5 !important;
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .workspace-tabs button.active,
+.editor-dark.workspace-shell .workspace-tabs button.active {
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   12. TAB COUNT — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .tab-count,
+.editor-dark.workspace-shell .tab-count {
+  background: #f1f3f5 !important;
+  color: #6b7280 !important;
+}
+
+
+/* =========================================================
+   13. CODE BLOCKS IN PROBLEM DESCRIPTION
+       ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .code-block,
+.workspace-shell.editor-dark .workspace-detail pre,
+.editor-dark.workspace-shell .code-block,
+.editor-dark.workspace-shell .workspace-detail pre {
+  background: #f3f4f6 !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+
+/* =========================================================
+   14. EXAMPLE TEST CASES — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .testcase-box > div,
+.editor-dark.workspace-shell .testcase-box > div {
+  background: #f3f4f6 !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .testcase-box span,
+.editor-dark.workspace-shell .testcase-box span {
+  color: #6b7280 !important;
+}
+
+.workspace-shell.editor-dark .testcase-box pre,
+.editor-dark.workspace-shell .testcase-box pre {
+  background: transparent !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   15. TAGS — KEEP LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .tag,
+.editor-dark.workspace-shell .tag {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+
+.workspace-shell.editor-dark .tag.muted,
+.editor-dark.workspace-shell .tag.muted {
+  background: #f1f3f5 !important;
+  color: #4b5563 !important;
+  border-color: #d7dce2 !important;
+}
+
+
+/* =========================================================
+   16. CONSTRAINT BOXES — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .empty-box,
+.editor-dark.workspace-shell .empty-box {
+  background: #f1f3f5 !important;
+  color: #6b7280 !important;
+  border-color: #c3c9d1 !important;
+}
+
+
+/* =========================================================
+   17. DIFFICULTY BADGES
+========================================================= */
+
+.workspace-shell.editor-dark .difficulty-easy,
+.editor-dark.workspace-shell .difficulty-easy {
+  background: #ecfdf3 !important;
+  color: #15803d !important;
+  border-color: #bbf7d0 !important;
+}
+
+.workspace-shell.editor-dark .difficulty-medium,
+.editor-dark.workspace-shell .difficulty-medium {
+  background: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+
+.workspace-shell.editor-dark .difficulty-hard,
+.editor-dark.workspace-shell .difficulty-hard {
+  background: #fef2f2 !important;
+  color: #b91c1c !important;
+  border-color: #fecaca !important;
+}
+
+
+/* =========================================================
+   18. DIVIDER — LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-divider,
+.editor-dark.workspace-shell .workspace-divider {
+  background: #f1f3f5 !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .workspace-divider:hover,
+.editor-dark.workspace-shell .workspace-divider:hover {
+  background: #dfe3e8 !important;
+}
+
+
+/* =========================================================
+   19. RESULT PANEL — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .result-panel,
+.editor-dark.workspace-shell .result-panel {
+  background: #ffffff !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+
+/* =========================================================
+   20. RESULT TABS — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .result-tabs,
+.editor-dark.workspace-shell .result-tabs {
+  background: #f1f3f5 !important;
+  color: #4b5563 !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .result-tabs button,
+.editor-dark.workspace-shell .result-tabs button {
+  background: transparent !important;
+  color: #4b5563 !important;
+}
+
+.workspace-shell.editor-dark .result-tabs button:hover,
+.editor-dark.workspace-shell .result-tabs button:hover {
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .result-tabs button.active,
+.editor-dark.workspace-shell .result-tabs button.active {
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   21. RESULT BODY — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .result-body,
+.editor-dark.workspace-shell .result-body {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   22. EMPTY RESULT — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .submission-result-empty,
+.editor-dark.workspace-shell .submission-result-empty {
+  background: #ffffff !important;
+  color: #6b7280 !important;
+}
+
+.workspace-shell.editor-dark .submission-result-empty strong,
+.editor-dark.workspace-shell .submission-result-empty strong {
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .empty-result-icon,
+.editor-dark.workspace-shell .empty-result-icon {
+  background: #f1f3f5 !important;
+  color: #6b7280 !important;
+}
+
+
+/* =========================================================
+   23. RESULT METRICS — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .result-metrics > div,
+.workspace-shell.editor-dark .result-metrics > span,
+.editor-dark.workspace-shell .result-metrics > div,
+.editor-dark.workspace-shell .result-metrics > span {
+  background: #f1f3f5 !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .result-metrics span,
+.editor-dark.workspace-shell .result-metrics span {
+  color: #6b7280 !important;
+}
+
+.workspace-shell.editor-dark .result-metrics strong,
+.editor-dark.workspace-shell .result-metrics strong {
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   24. RESULT MESSAGE — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .result-message,
+.editor-dark.workspace-shell .result-message {
+  background: #f3f4f6 !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+
+/* =========================================================
+   25. OUTPUT MESSAGE — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .output-status-message,
+.editor-dark.workspace-shell .output-status-message {
+  background: #f1f3f5 !important;
+  color: #4b5563 !important;
+}
+
+
+/* =========================================================
+   26. COMPLEXITY — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .complexity-card,
+.editor-dark.workspace-shell .complexity-card {
+  background: #f1f3f5 !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .complexity-card span,
+.editor-dark.workspace-shell .complexity-card span {
+  color: #6b7280 !important;
+}
+
+.workspace-shell.editor-dark .complexity-card strong,
+.editor-dark.workspace-shell .complexity-card strong {
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .complexity-grid p,
+.editor-dark.workspace-shell .complexity-grid p {
+  background: #f1f3f5 !important;
+  color: #4b5563 !important;
+  border-color: #d7dce2 !important;
+}
+
+
+/* =========================================================
+   27. SUBMISSION HISTORY — ALWAYS LIGHT
+========================================================= */
+
+.workspace-shell.editor-dark .workspace-submission,
+.editor-dark.workspace-shell .workspace-submission {
+  background: #ffffff !important;
+  color: #17202a !important;
+  border-color: #d7dce2 !important;
+}
+
+.workspace-shell.editor-dark .workspace-submission:hover,
+.editor-dark.workspace-shell .workspace-submission:hover {
+  background: #f1f3f5 !important;
+}
+
+.workspace-shell.editor-dark .workspace-submission strong,
+.editor-dark.workspace-shell .workspace-submission strong {
+  color: #17202a !important;
+}
+
+.workspace-shell.editor-dark .submission-history-right span,
+.editor-dark.workspace-shell .submission-history-right span {
+  color: #4b5563 !important;
+}
+
+.workspace-shell.editor-dark .submission-history-right small,
+.editor-dark.workspace-shell .submission-history-right small {
+  color: #6b7280 !important;
+}
+
+
+/* =========================================================
+   28. ALERTS — KEEP THEIR LIGHT COLORS
+========================================================= */
+
+.workspace-shell.editor-dark .alert-error,
+.editor-dark.workspace-shell .alert-error {
+  background: #fef2f2 !important;
+  color: #991b1b !important;
+  border-color: #fecaca !important;
+}
+
+.workspace-shell.editor-dark .alert-info,
+.editor-dark.workspace-shell .alert-info {
+  background: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+
+
+/* =========================================================
+   29. IMPORTANT:
+       EDITOR PANEL ITSELF CAN BE DARK
+========================================================= */
+
+.workspace-shell.editor-dark .editor-panel-main,
+.editor-dark.workspace-shell .editor-panel-main {
+  color: #17202a;
+}
+
+
+/* =========================================================
+   30. ONLY MONACO CONTAINER IS DARK
+========================================================= */
+
+.workspace-shell.editor-dark .monaco-editor-container,
+.editor-dark.workspace-shell .monaco-editor-container {
+  background: #1e1e1e !important;
+}
+
+
+/* =========================================================
+   31. OLD TEXTAREA EDITOR CAN ALSO BE DARK
+========================================================= */
+
+.workspace-shell.editor-dark .code-editor-wrapper,
+.editor-dark.workspace-shell .code-editor-wrapper {
+  background: #1e2329 !important;
+}
+
+.workspace-shell.editor-dark .line-numbers,
+.editor-dark.workspace-shell .line-numbers {
+  background: #181c21 !important;
+  color: #6b7280 !important;
+  border-color: #343a40 !important;
+}
+
+.workspace-shell.editor-dark .code-editor,
+.editor-dark.workspace-shell .code-editor {
+  background: #1e2329 !important;
+  color: #e6edf3 !important;
+  caret-color: #60a5fa !important;
+}
+
+
+/* =========================================================
+   32. DARK MONACO MUST NOT AFFECT PROBLEM PANEL
+========================================================= */
+
+.workspace-shell.editor-dark
+  .problem-panel
+  *,
+.editor-dark.workspace-shell
+  .problem-panel
+  * {
+  /*
+     Do not inherit dark background from global theme.
+     Individual components below already define their
+     own light backgrounds/colors.
+  */
+}
+
+
+/* =========================================================
+   33. FORCE COMMON GLOBAL DARK-MODE SELECTORS
+       BACK TO LIGHT INSIDE PROBLEM PANEL
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel .dark,
+.workspace-shell.editor-dark .problem-panel.dark,
+.editor-dark.workspace-shell .problem-panel .dark,
+.editor-dark.workspace-shell .problem-panel.dark {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   34. FORCE PROBLEM PANEL LINKS
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel a,
+.editor-dark.workspace-shell .problem-panel a {
+  color: #2563eb !important;
+}
+
+
+/* =========================================================
+   35. FORCE PROBLEM PANEL HEADINGS
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel h1,
+.workspace-shell.editor-dark .problem-panel h2,
+.workspace-shell.editor-dark .problem-panel h3,
+.workspace-shell.editor-dark .problem-panel h4,
+.workspace-shell.editor-dark .problem-panel h5,
+.workspace-shell.editor-dark .problem-panel h6,
+.editor-dark.workspace-shell .problem-panel h1,
+.editor-dark.workspace-shell .problem-panel h2,
+.editor-dark.workspace-shell .problem-panel h3,
+.editor-dark.workspace-shell .problem-panel h4,
+.editor-dark.workspace-shell .problem-panel h5,
+.editor-dark.workspace-shell .problem-panel h6 {
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   36. FORCE NORMAL PROBLEM TEXT
+========================================================= */
+
+.workspace-shell.editor-dark .problem-panel p,
+.workspace-shell.editor-dark .problem-panel li,
+.workspace-shell.editor-dark .problem-panel label,
+.editor-dark.workspace-shell .problem-panel p,
+.editor-dark.workspace-shell .problem-panel li,
+.editor-dark.workspace-shell .problem-panel label {
+  color: #4b5563 !important;
+}
+
+
+/* =========================================================
+   37. DO NOT LET BODY DARK MODE CHANGE WORKSPACE
+========================================================= */
+
+body:has(.workspace-shell.editor-dark) .workspace-shell {
+  background: #f3f4f6 !important;
+}
+
+body:has(.workspace-shell.editor-dark) .workspace-main {
+  background: #f3f4f6 !important;
+}
+
+body:has(.workspace-shell.editor-dark) .problem-panel {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+body:has(.workspace-shell.editor-dark) .panel-scroll {
+  background: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   38. FINAL PROTECTION FOR PROBLEM PANEL
+========================================================= */
+
+.workspace-shell.editor-dark
+  .problem-panel,
+.workspace-shell.editor-dark
+  .problem-panel
+  .panel-scroll,
+.editor-dark.workspace-shell
+  .problem-panel,
+.editor-dark.workspace-shell
+  .problem-panel
+  .panel-scroll {
+  background-color: #ffffff !important;
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   39. FINAL PROTECTION FOR RESULT AREA
+========================================================= */
+
+.workspace-shell.editor-dark
+  .result-panel,
+.workspace-shell.editor-dark
+  .result-tabs,
+.workspace-shell.editor-dark
+  .result-body,
+.editor-dark.workspace-shell
+  .result-panel,
+.editor-dark.workspace-shell
+  .result-tabs,
+.editor-dark.workspace-shell
+  .result-body {
+  color: #17202a !important;
+}
+
+
+/* =========================================================
+   40. DARK EDITOR ONLY
+       DO NOT REMOVE
+========================================================= */
+
+.workspace-shell.editor-dark
+  .monaco-editor-container {
+  background: #1e1e1e !important;
+}
+
+.editor-dark.workspace-shell
+  .monaco-editor-container {
+  background: #1e1e1e !important;
+}

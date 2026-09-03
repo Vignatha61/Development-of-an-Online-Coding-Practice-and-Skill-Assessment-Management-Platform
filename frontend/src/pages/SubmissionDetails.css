@@ -1,0 +1,1156 @@
+/* =========================================================
+   CODEVIGNEXA
+   SUBMISSION WORKSPACE
+   LIGHT + DARK THEME SUPPORT
+   ========================================================= */
+
+
+/* =========================================================
+   THEME VARIABLES
+   ========================================================= */
+
+:root {
+    --workspace-bg: #ffffff;
+    --workspace-surface: #ffffff;
+    --workspace-surface-soft: #f8fafc;
+    --workspace-surface-muted: #f1f5f9;
+
+    --workspace-border: #e2e8f0;
+    --workspace-border-soft: #eef2f7;
+
+    --workspace-text: #0f172a;
+    --workspace-text-secondary: #475569;
+    --workspace-text-muted: #64748b;
+    --workspace-text-subtle: #94a3b8;
+
+    --workspace-code-bg: #f8fafc;
+    --workspace-code-text: #1e293b;
+
+    --workspace-input-bg: #f8fafc;
+    --workspace-output-bg: #f8fafc;
+
+    --workspace-primary: #2563eb;
+    --workspace-primary-dark: #1d4ed8;
+
+    --workspace-success: #16a34a;
+    --workspace-success-bg: #f0fdf4;
+
+    --workspace-danger: #dc2626;
+    --workspace-danger-bg: #fef2f2;
+
+    --workspace-warning: #d97706;
+    --workspace-warning-bg: #fffbeb;
+
+    --workspace-shadow:
+        0 8px 25px rgba(15, 23, 42, 0.05);
+}
+
+
+/* =========================================================
+   DARK THEME
+   Supports:
+   html.dark
+   body.dark
+   .dark
+   [data-theme="dark"]
+   ========================================================= */
+
+html.dark,
+body.dark,
+html[data-theme="dark"],
+body[data-theme="dark"],
+.dark,
+[data-theme="dark"] {
+
+    --workspace-bg: #0b1120;
+    --workspace-surface: #111827;
+    --workspace-surface-soft: #172033;
+    --workspace-surface-muted: #1e293b;
+
+    --workspace-border: #2b3950;
+    --workspace-border-soft: #263247;
+
+    --workspace-text: #f8fafc;
+    --workspace-text-secondary: #cbd5e1;
+    --workspace-text-muted: #94a3b8;
+    --workspace-text-subtle: #64748b;
+
+    --workspace-code-bg: #0b1220;
+    --workspace-code-text: #e2e8f0;
+
+    --workspace-input-bg: #0f172a;
+    --workspace-output-bg: #0b1220;
+
+    --workspace-primary: #60a5fa;
+    --workspace-primary-dark: #3b82f6;
+
+    --workspace-success: #4ade80;
+    --workspace-success-bg: rgba(34, 197, 94, 0.10);
+
+    --workspace-danger: #f87171;
+    --workspace-danger-bg: rgba(239, 68, 68, 0.10);
+
+    --workspace-warning: #fbbf24;
+    --workspace-warning-bg: rgba(245, 158, 11, 0.10);
+
+    --workspace-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+
+/* =========================================================
+   MAIN WORKSPACE
+   ========================================================= */
+
+.workspace-navigation {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    flex-wrap: wrap;
+
+    margin-bottom: 20px;
+}
+
+
+/* =========================================================
+   SUBMISSION CODE PANEL
+   ========================================================= */
+
+.submission-code-panel {
+
+    margin-bottom: 20px;
+
+    color: var(--workspace-text);
+
+    background:
+        var(--workspace-surface);
+
+    border:
+        1px solid
+        var(--workspace-border);
+
+    border-radius: 16px;
+
+    box-shadow:
+        var(--workspace-shadow);
+
+    overflow: hidden;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =========================================================
+   SUBMITTED CODE WRAPPER
+   ========================================================= */
+
+.submitted-code-wrapper {
+
+    width: 100%;
+
+    overflow: hidden;
+
+    border-radius: 12px;
+
+    background:
+        var(--workspace-code-bg);
+
+    border:
+        1px solid
+        var(--workspace-border-soft);
+}
+
+
+/* =========================================================
+   SUBMITTED CODE
+   ========================================================= */
+
+.submitted-code {
+
+    margin: 0;
+
+    padding: 20px;
+
+    width: 100%;
+
+    max-height: 650px;
+
+    overflow: auto;
+
+    box-sizing: border-box;
+
+    font-family:
+        "JetBrains Mono",
+        "Fira Code",
+        "Cascadia Code",
+        Consolas,
+        monospace;
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+    white-space: pre;
+
+    tab-size: 4;
+
+    color:
+        var(--workspace-code-text);
+
+    background:
+        var(--workspace-code-bg);
+
+    caret-color:
+        var(--workspace-primary);
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        var(--workspace-border)
+        transparent;
+}
+
+
+/* =========================================================
+   CODE SCROLLBAR
+   ========================================================= */
+
+.submitted-code::-webkit-scrollbar,
+.diagnostic-block pre::-webkit-scrollbar,
+.output-box pre::-webkit-scrollbar {
+
+    width: 8px;
+
+    height: 8px;
+}
+
+
+.submitted-code::-webkit-scrollbar-track,
+.diagnostic-block pre::-webkit-scrollbar-track,
+.output-box pre::-webkit-scrollbar-track {
+
+    background:
+        transparent;
+}
+
+
+.submitted-code::-webkit-scrollbar-thumb,
+.diagnostic-block pre::-webkit-scrollbar-thumb,
+.output-box pre::-webkit-scrollbar-thumb {
+
+    background:
+        var(--workspace-border);
+
+    border-radius: 999px;
+}
+
+
+.submitted-code::-webkit-scrollbar-thumb:hover,
+.diagnostic-block pre::-webkit-scrollbar-thumb:hover,
+.output-box pre::-webkit-scrollbar-thumb:hover {
+
+    background:
+        var(--workspace-text-subtle);
+}
+
+
+/* =========================================================
+   SUBMISSION TEST LIST
+   ========================================================= */
+
+.submission-test-list {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 14px;
+}
+
+
+/* =========================================================
+   TEST ITEM
+   ========================================================= */
+
+.submission-test-item {
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        var(--workspace-border);
+
+    border-radius: 14px;
+
+    background:
+        var(--workspace-surface);
+
+    color:
+        var(--workspace-text);
+
+    box-shadow:
+        0 5px 18px
+        rgba(15, 23, 42, 0.035);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.18s ease;
+}
+
+
+.submission-test-item:hover {
+
+    border-color:
+        var(--workspace-border);
+
+    box-shadow:
+        0 8px 25px
+        rgba(15, 23, 42, 0.07);
+}
+
+
+/* =========================================================
+   DARK TEST ITEM HOVER
+   ========================================================= */
+
+html.dark .submission-test-item:hover,
+body.dark .submission-test-item:hover,
+html[data-theme="dark"] .submission-test-item:hover,
+body[data-theme="dark"] .submission-test-item:hover,
+.dark .submission-test-item:hover,
+[data-theme="dark"] .submission-test-item:hover {
+
+    box-shadow:
+        0 10px 28px
+        rgba(0, 0, 0, 0.25);
+}
+
+
+/* =========================================================
+   TEST HEADER
+   ========================================================= */
+
+.submission-test-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding:
+        15px 18px;
+
+    background:
+        var(--workspace-surface);
+
+    color:
+        var(--workspace-text);
+}
+
+
+.submission-test-header > div {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+
+.submission-test-header strong {
+
+    color:
+        var(--workspace-text);
+
+    font-size: 14px;
+
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   TEST STATUS
+   ========================================================= */
+
+.test-status-passed {
+
+    color:
+        var(--workspace-success);
+
+    font-weight: 750;
+}
+
+
+.test-status-failed {
+
+    color:
+        var(--workspace-danger);
+
+    font-weight: 750;
+}
+
+
+/* =========================================================
+   HIDDEN BADGE
+   ========================================================= */
+
+.hidden-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding:
+        3px 8px;
+
+    border-radius:
+        999px;
+
+    font-size:
+        11px;
+
+    font-weight:
+        700;
+
+    border:
+        1px solid
+        var(--workspace-border);
+
+    background:
+        var(--workspace-surface-soft);
+
+    color:
+        var(--workspace-text-secondary);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =========================================================
+   TEST METRICS
+   ========================================================= */
+
+.submission-test-metrics {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    flex-wrap: wrap;
+
+    padding:
+        10px 18px;
+
+    border-top:
+        1px solid
+        var(--workspace-border-soft);
+
+    border-bottom:
+        1px solid
+        var(--workspace-border-soft);
+
+    background:
+        var(--workspace-surface-soft);
+
+    color:
+        var(--workspace-text-muted);
+
+    font-size:
+        12px;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =========================================================
+   METRIC TEXT
+   ========================================================= */
+
+.submission-test-metrics span,
+.submission-test-metrics strong {
+
+    color:
+        inherit;
+}
+
+
+/* =========================================================
+   DIAGNOSTIC BLOCK
+   ========================================================= */
+
+.diagnostic-block {
+
+    padding:
+        16px 18px;
+
+    background:
+        var(--workspace-surface);
+
+    color:
+        var(--workspace-text);
+}
+
+
+.diagnostic-block strong {
+
+    display: block;
+
+    margin-bottom:
+        8px;
+
+    color:
+        var(--workspace-text);
+
+    font-size:
+        13px;
+
+    font-weight:
+        800;
+}
+
+
+/* =========================================================
+   DIAGNOSTIC CODE
+   ========================================================= */
+
+.diagnostic-block pre {
+
+    margin: 0;
+
+    padding:
+        14px;
+
+    overflow-x:
+        auto;
+
+    border-radius:
+        9px;
+
+    border:
+        1px solid
+        var(--workspace-border-soft);
+
+    background:
+        var(--workspace-code-bg);
+
+    color:
+        var(--workspace-code-text);
+
+    font-family:
+        "JetBrains Mono",
+        "Fira Code",
+        "Cascadia Code",
+        Consolas,
+        monospace;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.6;
+
+    white-space:
+        pre-wrap;
+
+    word-break:
+        break-word;
+
+    box-sizing:
+        border-box;
+}
+
+
+/* =========================================================
+   OUTPUT COMPARISON
+   ========================================================= */
+
+.output-comparison {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+
+    gap:
+        14px;
+
+    padding:
+        0 18px 18px;
+
+    background:
+        var(--workspace-surface);
+}
+
+
+/* =========================================================
+   OUTPUT BOX
+   ========================================================= */
+
+.output-box {
+
+    min-width: 0;
+
+    color:
+        var(--workspace-text);
+}
+
+
+.output-box strong {
+
+    display: block;
+
+    margin-bottom:
+        8px;
+
+    color:
+        var(--workspace-text);
+
+    font-size:
+        13px;
+
+    font-weight:
+        800;
+}
+
+
+/* =========================================================
+   OUTPUT PRE
+   ========================================================= */
+
+.output-box pre {
+
+    margin: 0;
+
+    min-height:
+        60px;
+
+    max-height:
+        250px;
+
+    padding:
+        14px;
+
+    overflow:
+        auto;
+
+    box-sizing:
+        border-box;
+
+    border:
+        1px solid
+        var(--workspace-border-soft);
+
+    border-radius:
+        9px;
+
+    background:
+        var(--workspace-output-bg);
+
+    color:
+        var(--workspace-code-text);
+
+    font-family:
+        "JetBrains Mono",
+        "Fira Code",
+        "Cascadia Code",
+        Consolas,
+        monospace;
+
+    font-size:
+        12px;
+
+    line-height:
+        1.6;
+
+    white-space:
+        pre-wrap;
+
+    word-break:
+        break-word;
+}
+
+
+/* =========================================================
+   TEST EXPLANATION
+   ========================================================= */
+
+.test-explanation {
+
+    padding:
+        14px 18px 18px;
+
+    border-top:
+        1px solid
+        var(--workspace-border-soft);
+
+    background:
+        var(--workspace-surface);
+
+    color:
+        var(--workspace-text-secondary);
+}
+
+
+.test-explanation strong {
+
+    display: block;
+
+    margin-bottom:
+        6px;
+
+    color:
+        var(--workspace-text);
+
+    font-size:
+        13px;
+
+    font-weight:
+        800;
+}
+
+
+.test-explanation p {
+
+    margin: 0;
+
+    color:
+        var(--workspace-text-secondary);
+
+    line-height:
+        1.6;
+
+    font-size:
+        12px;
+}
+
+
+/* =========================================================
+   EMPTY BOX
+   ========================================================= */
+
+.empty-box {
+
+    padding:
+        30px;
+
+    text-align:
+        center;
+
+    border:
+        1px dashed
+        var(--workspace-border);
+
+    border-radius:
+        12px;
+
+    background:
+        var(--workspace-surface-soft);
+
+    color:
+        var(--workspace-text-muted);
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+
+/* =========================================================
+   EMPTY BOX HEADING
+   ========================================================= */
+
+.empty-box strong,
+.empty-box h3,
+.empty-box h2 {
+
+    color:
+        var(--workspace-text);
+}
+
+
+/* =========================================================
+   EMPTY BOX PARAGRAPH
+   ========================================================= */
+
+.empty-box p {
+
+    color:
+        var(--workspace-text-muted);
+}
+
+
+/* =========================================================
+   LINKS INSIDE WORKSPACE
+   ========================================================= */
+
+.workspace-navigation a {
+
+    color:
+        var(--workspace-primary);
+
+    transition:
+        color 0.18s ease;
+}
+
+
+.workspace-navigation a:hover {
+
+    color:
+        var(--workspace-primary-dark);
+}
+
+
+/* =========================================================
+   BUTTONS INSIDE NAVIGATION
+   ========================================================= */
+
+.workspace-navigation button {
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        transform 0.18s ease;
+}
+
+
+/* =========================================================
+   GENERAL FORM CONTROLS
+   ========================================================= */
+
+.submission-code-panel input,
+.submission-code-panel textarea,
+.submission-code-panel select {
+
+    color:
+        var(--workspace-text);
+
+    background:
+        var(--workspace-input-bg);
+
+    border-color:
+        var(--workspace-border);
+}
+
+
+.submission-code-panel input::placeholder,
+.submission-code-panel textarea::placeholder {
+
+    color:
+        var(--workspace-text-subtle);
+}
+
+
+/* =========================================================
+   FOCUS STATE
+   ========================================================= */
+
+.submission-code-panel input:focus,
+.submission-code-panel textarea:focus,
+.submission-code-panel select:focus {
+
+    outline:
+        none;
+
+    border-color:
+        var(--workspace-primary);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(
+            37,
+            99,
+            235,
+            0.12
+        );
+}
+
+
+/* =========================================================
+   DARK FOCUS
+   ========================================================= */
+
+html.dark .submission-code-panel input:focus,
+html.dark .submission-code-panel textarea:focus,
+html.dark .submission-code-panel select:focus,
+body.dark .submission-code-panel input:focus,
+body.dark .submission-code-panel textarea:focus,
+body.dark .submission-code-panel select:focus,
+html[data-theme="dark"] .submission-code-panel input:focus,
+html[data-theme="dark"] .submission-code-panel textarea:focus,
+html[data-theme="dark"] .submission-code-panel select:focus,
+body[data-theme="dark"] .submission-code-panel input:focus,
+body[data-theme="dark"] .submission-code-panel textarea:focus,
+body[data-theme="dark"] .submission-code-panel select:focus,
+.dark .submission-code-panel input:focus,
+.dark .submission-code-panel textarea:focus,
+.dark .submission-code-panel select:focus,
+[data-theme="dark"] .submission-code-panel input:focus,
+[data-theme="dark"] .submission-code-panel textarea:focus,
+[data-theme="dark"] .submission-code-panel select:focus {
+
+    box-shadow:
+        0 0 0 3px
+        rgba(
+            96,
+            165,
+            250,
+            0.14
+        );
+}
+
+
+/* =========================================================
+   STATUS COLOR HELPERS
+   ========================================================= */
+
+.status-success,
+.accepted,
+.success {
+
+    color:
+        var(--workspace-success);
+}
+
+
+.status-error,
+.error,
+.failed {
+
+    color:
+        var(--workspace-danger);
+}
+
+
+/* =========================================================
+   ACCEPTED RESULT BLOCK
+   ========================================================= */
+
+.submission-result-accepted {
+
+    background:
+        var(--workspace-success-bg);
+
+    border-color:
+        rgba(
+            34,
+            197,
+            94,
+            0.25
+        );
+
+    color:
+        var(--workspace-success);
+}
+
+
+/* =========================================================
+   ERROR RESULT BLOCK
+   ========================================================= */
+
+.submission-result-error {
+
+    background:
+        var(--workspace-danger-bg);
+
+    border-color:
+        rgba(
+            239,
+            68,
+            68,
+            0.25
+        );
+
+    color:
+        var(--workspace-danger);
+}
+
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .workspace-navigation {
+
+        align-items:
+            stretch;
+
+        flex-direction:
+            column;
+
+    }
+
+
+    .workspace-navigation > * {
+
+        width:
+            100%;
+
+        box-sizing:
+            border-box;
+
+        text-align:
+            center;
+
+    }
+
+
+    .output-comparison {
+
+        grid-template-columns:
+            1fr;
+
+    }
+
+
+    .submission-test-header {
+
+        align-items:
+            flex-start;
+
+        flex-direction:
+            column;
+
+    }
+
+
+    .submission-test-metrics {
+
+        gap:
+            10px 16px;
+
+    }
+
+
+    .submitted-code {
+
+        padding:
+            16px;
+
+        font-size:
+            12px;
+
+    }
+
+
+    .diagnostic-block,
+    .output-comparison,
+    .test-explanation {
+
+        padding-left:
+            14px;
+
+        padding-right:
+            14px;
+
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+   ========================================================= */
+
+@media (max-width: 460px) {
+
+    .submission-test-header {
+
+        padding:
+            13px 14px;
+
+    }
+
+
+    .submission-test-metrics {
+
+        padding:
+            9px 14px;
+
+        font-size:
+            11px;
+
+    }
+
+
+    .diagnostic-block {
+
+        padding:
+            14px;
+
+    }
+
+
+    .diagnostic-block pre,
+    .output-box pre {
+
+        padding:
+            12px;
+
+        font-size:
+            11px;
+
+    }
+
+
+    .test-explanation {
+
+        padding:
+            13px 14px 15px;
+
+    }
+
+
+    .empty-box {
+
+        padding:
+            24px 18px;
+
+    }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .submission-code-panel,
+    .submission-test-item,
+    .hidden-badge,
+    .workspace-navigation button,
+    .workspace-navigation a {
+
+        transition:
+            none !important;
+
+    }
+
+}

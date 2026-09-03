@@ -1,0 +1,2 @@
+ALTER TABLE registration_otps
+ALTER COLUMN otp TYPE VARCHAR(255);

@@ -1,0 +1,4 @@
+ALTER TABLE submissions
+    ADD COLUMN IF NOT EXISTS total_test_cases INTEGER DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS passed_test_cases INTEGER DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS failed_test_cases INTEGER DEFAULT 0;

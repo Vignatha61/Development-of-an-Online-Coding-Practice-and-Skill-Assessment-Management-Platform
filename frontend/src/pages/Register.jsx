@@ -1,0 +1,13 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { register } from "../services/authService";
+import BrandLogo from "../components/BrandLogo";
+
+export default function Register(){
+ const navigate=useNavigate();const [form,setForm]=useState({fullName:"",username:"",email:"",password:""});const [loading,setLoading]=useState(false),[error,setError]=useState("");
+ const submit=async(e)=>{e.preventDefault();setError("");try{setLoading(true);const r=await register(form);if(r.data?.token){localStorage.setItem("token",r.data.token);navigate("/home",{replace:true});}else{localStorage.setItem("CodeVignexa-pending-email",form.email);navigate("/verify-otp",{state:{email:form.email}});}}catch(err){setError(err.response?.data?.message||"Registration failed. Check your details.");}finally{setLoading(false)}};
+ return <div className="auth-page"><section className="auth-visual"><BrandLogo light/><div className="visual-content"><span className="eyebrow light">CREATE YOUR PROFILE</span><h1>Practice with<br/><em>purpose.</em></h1><p>Build a measurable preparation routine around difficulty, DSA topics, approaches and real execution results.</p><div className="visual-points"><span>✓ Easy, Medium and Hard challenges</span><span>✓ Submission history & analytics</span><span>✓ Rewards, streaks & certificates</span></div></div><div className="visual-footer">CodeVignexa • INTERVIEW READY</div></section>
+ <section className="auth-panel"><div className="auth-card register-card"><BrandLogo/><span className="eyebrow">GET STARTED</span><h2>Create your account</h2><p className="auth-subtitle">Your professional coding profile starts here.</p>{error&&<div className="alert error">{error}</div>}
+ <form onSubmit={submit} className="form-stack"><div className="two-col"><label>Full name<input value={form.fullName} onChange={e=>setForm({...form,fullName:e.target.value})} required/></label><label>Username<input value={form.username} onChange={e=>setForm({...form,username:e.target.value})} required/></label></div><label>Email address<input type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} required autoComplete="email"/></label><label>Password<input type="password" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} required minLength={6}/></label><div className="info-note">A 6-digit OTP will be sent to verify your email before your account is activated.</div><button className="primary-button wide" disabled={loading}>{loading?"Creating account...":"Create account"}</button></form>
+ <p className="auth-bottom">Already registered? <Link to="/">Sign in</Link></p></div></section></div>;
+}

@@ -1,0 +1,5 @@
+ALTER TABLE problems
+    ADD COLUMN topic VARCHAR(100);
+
+ALTER TABLE problems
+    ADD COLUMN approach VARCHAR(150);
