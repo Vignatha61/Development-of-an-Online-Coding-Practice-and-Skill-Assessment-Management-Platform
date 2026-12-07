@@ -208,18 +208,6 @@
 
 			</plugin>
 
-			<plugin>
-				<groupId>org.flywaydb</groupId>
-				<artifactId>flyway-maven-plugin</artifactId>
-				<version>11.14.1</version>
-
-				<configuration>
-					<url>jdbc:postgresql://localhost:5432/coding_challenge_db</url>
-					<user>postgres</user>
-					<password>vignatha@123</password>
-				</configuration>
-			</plugin>
-
 		</plugins>
 
 	</build>
