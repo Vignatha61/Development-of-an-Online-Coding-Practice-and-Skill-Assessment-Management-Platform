@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 /* =========================================================
@@ -5,7 +6,7 @@ import axios from "axios";
 ========================================================= */
 
 const contestSubmissionApi = axios.create({
-  baseURL: "http://localhost:8080/api",
+  baseURL: "https://coding-platform-backend-bjle.onrender.com/api",
   headers: {
     "Content-Type": "application/json",
   },
@@ -24,62 +25,44 @@ contestSubmissionApi.interceptors.request.use(
 
     if (token) {
       config.headers = config.headers || {};
-
-      config.headers.Authorization =
-        `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
 /* =========================================================
    LANGUAGE NORMALIZATION
 ========================================================= */
 
-export const normalizeContestLanguage = (
-  language
-) => {
-  const value = String(
-    language || ""
-  ).trim();
+export const normalizeContestLanguage = (language) => {
+  const value = String(language || "").trim();
 
   const languages = {
     Java: "java",
     java: "java",
-
     Python: "python",
     python: "python",
-
     "C++": "cpp",
     cpp: "cpp",
     "c++": "cpp",
-
     JavaScript: "javascript",
     Javascript: "javascript",
     javascript: "javascript",
-
     JS: "javascript",
     js: "javascript",
   };
 
-  return (
-    languages[value] ||
-    value.toLowerCase()
-  );
+  return languages[value] || value.toLowerCase();
 };
 
 /* =========================================================
    GET CONTEST
-   GET /api/contests/{contestId}
 ========================================================= */
 
-export const getContestForSubmission = async (
-  contestId
-) => {
+export const getContestForSubmission = async (contestId) => {
   return contestSubmissionApi.get(
     `/contests/${contestId}`
   );
@@ -87,15 +70,9 @@ export const getContestForSubmission = async (
 
 /* =========================================================
    GET FULL PROBLEM
-   GET /api/problems/{problemId}
-
-   This is important because the contest problem object
-   may contain only summary information.
 ========================================================= */
 
-export const getContestProblemById = async (
-  problemId
-) => {
+export const getContestProblemById = async (problemId) => {
   return contestSubmissionApi.get(
     `/problems/${problemId}`
   );
@@ -103,7 +80,6 @@ export const getContestProblemById = async (
 
 /* =========================================================
    CREATE CONTEST SUBMISSION
-   POST /api/submissions
 ========================================================= */
 
 export const createContestSubmission = async ({
@@ -118,17 +94,13 @@ export const createContestSubmission = async ({
       contestId: Number(contestId),
       problemId: Number(problemId),
       sourceCode,
-      language:
-        normalizeContestLanguage(
-          language
-        ),
+      language: normalizeContestLanguage(language),
     }
   );
 };
 
 /* =========================================================
    RUN SAMPLE TESTS
-   POST /api/submissions/run-samples
 ========================================================= */
 
 export const runContestSampleTests = async ({
@@ -141,85 +113,58 @@ export const runContestSampleTests = async ({
     "/submissions/run-samples",
     {
       contestId:
-        contestId !== undefined &&
-        contestId !== null
+        contestId !== undefined && contestId !== null
           ? Number(contestId)
           : undefined,
-
       problemId: Number(problemId),
-
       sourceCode,
-
-      language:
-        normalizeContestLanguage(
-          language
-        ),
+      language: normalizeContestLanguage(language),
     }
   );
 };
 
 /* =========================================================
    GET SUBMISSION
-   GET /api/submissions/{id}
 ========================================================= */
 
-export const getContestSubmissionById =
-  async (submissionId) => {
-    return contestSubmissionApi.get(
-      `/submissions/${submissionId}`
-    );
-  };
+export const getContestSubmissionById = async (submissionId) => {
+  return contestSubmissionApi.get(
+    `/submissions/${submissionId}`
+  );
+};
 
 /* =========================================================
-   GET CURRENT USER CONTEST SUBMISSIONS
-   GET /api/submissions/user/{userId}
-
-   Optional helper.
+   GET USER CONTEST SUBMISSIONS
 ========================================================= */
 
-export const getContestUserSubmissions =
-  async (userId) => {
-    return contestSubmissionApi.get(
-      `/submissions/user/${userId}`
-    );
-  };
+export const getContestUserSubmissions = async (userId) => {
+  return contestSubmissionApi.get(
+    `/submissions/user/${userId}`
+  );
+};
 
 /* =========================================================
    ERROR MESSAGE
 ========================================================= */
 
-export const getContestSubmissionErrorMessage =
-  (
-    error,
-    fallback = "Something went wrong."
-  ) => {
+export const getContestSubmissionErrorMessage = (
+  error,
+  fallback = "Something went wrong."
+) => {
+  if (error?.response?.data?.message) {
+    return String(error.response.data.message);
+  }
 
-    if (
-      error?.response?.data?.message
-    ) {
-      return String(
-        error.response.data.message
-      );
-    }
+  if (error?.response?.data?.error) {
+    return String(error.response.data.error);
+  }
 
-    if (
-      error?.response?.data?.error
-    ) {
-      return String(
-        error.response.data.error
-      );
-    }
+  if (error?.message) {
+    return String(error.message);
+  }
 
-    if (
-      error?.message
-    ) {
-      return String(
-        error.message
-      );
-    }
-
-    return fallback;
-  };
+  return fallback;
+};
 
 /* =========================================================
    DEFAULT EXPORT
