@@ -1,10 +1,12 @@
+
 import axios from "axios";
 
 // =========================================================
 // API URL
 // =========================================================
 
-const API_URL = "http://localhost:8080/api";
+const API_URL =
+  "https://coding-platform-backend-bjle.onrender.com/api";
 
 // =========================================================
 // AUTH CONFIG
@@ -50,7 +52,6 @@ export const getProblemUnlocks = (
 // =========================================================
 // UNLOCK ONE HINT
 //
-// IMPORTANT:
 // One request = ONE hint = 2 XP
 //
 // hintIndex:
@@ -83,6 +84,7 @@ export const unlockEditorial = (
     {},
     authConfig()
   );
+
 // =========================================================
 // GET COMPLETE PROBLEM HELP
 // GET /api/problems/{problemId}/help
@@ -90,6 +92,6 @@ export const unlockEditorial = (
 
 export const getProblemHelp = (problemId) =>
   axios.get(
-    `http://localhost:8080/api/problems/${problemId}/help`,
+    `${API_URL}/problems/${problemId}/help`,
     authConfig()
   );
