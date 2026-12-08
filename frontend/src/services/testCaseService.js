@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 // =========================================================
@@ -5,7 +6,7 @@ import axios from "axios";
 // =========================================================
 
 const API_URL =
-  "http://localhost:8080/api/testcases";
+  "https://coding-platform-backend-bjle.onrender.com/api/testcases";
 
 // =========================================================
 // AUTH CONFIG
@@ -55,13 +56,6 @@ export const createBulkTestCases = (
 
 // =========================================================
 // PUBLIC - GET VISIBLE TEST CASES ONLY
-//
-// GET /api/testcases/problem/{problemId}
-//
-// This endpoint intentionally returns ONLY visible
-// test cases.
-//
-// Use this for student-facing problem pages.
 // =========================================================
 
 export const getVisibleTestCasesByProblem = (
@@ -74,14 +68,6 @@ export const getVisibleTestCasesByProblem = (
 
 // =========================================================
 // ADMIN - GET ALL TEST CASES
-//
-// GET /api/testcases/problem/{problemId}/all
-//
-// This endpoint returns BOTH:
-//   - visible test cases
-//   - hidden test cases
-//
-// Use this ONLY for admin pages.
 // =========================================================
 
 export const getAllTestCasesByProblem = (
