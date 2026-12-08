@@ -1,3 +1,4 @@
+
 package com.codingchallenge.config;
 
 import org.springframework.context.annotation.Bean;
@@ -16,17 +17,38 @@ public class CorsConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // Allow deployed frontend and local development
+        configuration.setAllowedOrigins(
+                List.of(
+                        "https://coding-platform-frontend-8y81.onrender.com"
+                )
+        );
+
         configuration.setAllowedOriginPatterns(
                 List.of("http://localhost:*")
         );
 
+        // Allowed HTTP methods
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "DELETE",
+                        "PATCH",
+                        "OPTIONS"
+                )
         );
 
-        configuration.setAllowedHeaders(List.of("*"));
+        // Allow request headers, including Authorization
+        configuration.setAllowedHeaders(
+                List.of("*")
+        );
 
         configuration.setAllowCredentials(true);
+
+        // Cache preflight response for one hour
+        configuration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
