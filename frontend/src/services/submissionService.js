@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 /* =========================================================
@@ -5,7 +6,7 @@ import axios from "axios";
 ========================================================= */
 
 const submissionApi = axios.create({
-  baseURL: "http://localhost:8080/api",
+  baseURL: "https://coding-platform-backend-bjle.onrender.com/api",
   headers: {
     "Content-Type": "application/json",
   },
@@ -24,9 +25,7 @@ submissionApi.interceptors.request.use(
 
     if (token) {
       config.headers = config.headers || {};
-
-      config.headers.Authorization =
-        `Bearer ${token}`;
+      config.headers.Authorization = `Bearer ${token}`;
     }
 
     return config;
@@ -39,9 +38,7 @@ submissionApi.interceptors.request.use(
 ========================================================= */
 
 export const normalizeLanguage = (language) => {
-  const value = String(
-    language || ""
-  ).trim();
+  const value = String(language || "").trim();
 
   const languages = {
     Java: "java",
@@ -62,10 +59,7 @@ export const normalizeLanguage = (language) => {
     js: "javascript",
   };
 
-  return (
-    languages[value] ||
-    value.toLowerCase()
-  );
+  return languages[value] || value.toLowerCase();
 };
 
 /* =========================================================
@@ -110,7 +104,6 @@ export const runSampleTests = async ({
 
 /* =========================================================
    ALIAS
-   Some components may use runSamples / runSampleTests
 ========================================================= */
 
 export const runSamples = runSampleTests;
@@ -120,9 +113,7 @@ export const runSamples = runSampleTests;
    GET /api/submissions/{id}
 ========================================================= */
 
-export const getSubmissionById = async (
-  id
-) => {
+export const getSubmissionById = async (id) => {
   return submissionApi.get(
     `/submissions/${id}`
   );
@@ -144,9 +135,7 @@ export const getAllSubmissions = async () => {
    GET /api/submissions/user/{userId}
 ========================================================= */
 
-export const getUserSubmissions = async (
-  userId
-) => {
+export const getUserSubmissions = async (userId) => {
   return submissionApi.get(
     `/submissions/user/${userId}`
   );
@@ -154,7 +143,6 @@ export const getUserSubmissions = async (
 
 /* =========================================================
    GET CURRENT USER SUBMISSIONS
-   Useful if backend provides:
    GET /api/submissions/my
 ========================================================= */
 
@@ -169,9 +157,7 @@ export const getMySubmissions = async () => {
    GET /api/submissions/problem/{problemId}
 ========================================================= */
 
-export const getProblemSubmissions = async (
-  problemId
-) => {
+export const getProblemSubmissions = async (problemId) => {
   return submissionApi.get(
     `/submissions/problem/${problemId}`
   );
@@ -182,9 +168,7 @@ export const getProblemSubmissions = async (
    GET /api/submission-results/submission/{id}
 ========================================================= */
 
-export const getSubmissionResults = async (
-  submissionId
-) => {
+export const getSubmissionResults = async (submissionId) => {
   return submissionApi.get(
     `/submission-results/submission/${submissionId}`
   );
@@ -192,12 +176,9 @@ export const getSubmissionResults = async (
 
 /* =========================================================
    GET SUBMISSION RESULT BY ID
-   Optional helper
 ========================================================= */
 
-export const getSubmissionResultById = async (
-  resultId
-) => {
+export const getSubmissionResultById = async (resultId) => {
   return submissionApi.get(
     `/submission-results/${resultId}`
   );
@@ -205,15 +186,13 @@ export const getSubmissionResultById = async (
 
 /* =========================================================
    GET PROBLEM SUBMISSION RESULTS
-   Optional helper
 ========================================================= */
 
-export const getProblemSubmissionResults =
-  async (problemId) => {
-    return submissionApi.get(
-      `/submission-results/problem/${problemId}`
-    );
-  };
+export const getProblemSubmissionResults = async (problemId) => {
+  return submissionApi.get(
+    `/submission-results/problem/${problemId}`
+  );
+};
 
 /* =========================================================
    DEFAULT EXPORT
