@@ -1,3 +1,4 @@
+
 package com.codingchallenge.service.impl;
 
 import com.codingchallenge.entity.Problem;
@@ -5,11 +6,14 @@ import com.codingchallenge.entity.Submission;
 import com.codingchallenge.entity.TestCase;
 import com.codingchallenge.enums.SubmissionStatus;
 import com.codingchallenge.repository.SubmissionRepository;
+import com.codingchallenge.repository.ContestSubmissionRepository;
 import com.codingchallenge.repository.SubmissionResultRepository;
 import com.codingchallenge.repository.TestCaseRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -25,6 +29,9 @@ class CodeExecutionServiceImplTest {
     private SubmissionRepository submissionRepository;
 
     @Mock
+    private ContestSubmissionRepository contestSubmissionRepository;
+
+    @Mock
     private TestCaseRepository testCaseRepository;
 
     @Mock
@@ -37,6 +44,7 @@ class CodeExecutionServiceImplTest {
 
         codeExecutionService = new CodeExecutionServiceImpl(
                 submissionRepository,
+                contestSubmissionRepository,
                 testCaseRepository,
                 submissionResultRepository
         );
@@ -66,7 +74,6 @@ class CodeExecutionServiceImplTest {
                 .problem(problem)
                 .build();
     }
-
 
     // ============================================================
     // TEST 1 - VALID JAVA CODE
@@ -103,7 +110,6 @@ class CodeExecutionServiceImplTest {
         );
     }
 
-
     // ============================================================
     // TEST 2 - INFINITE LOOP
     // ============================================================
@@ -139,7 +145,6 @@ class CodeExecutionServiceImplTest {
                 submission.getStatus()
         );
     }
-
 
     // ============================================================
     // TEST 3 - MEMORY LIMIT
@@ -185,7 +190,6 @@ class CodeExecutionServiceImplTest {
         );
     }
 
-
     // ============================================================
     // TEST 4 - NETWORK ISOLATION
     // ============================================================
@@ -229,16 +233,6 @@ class CodeExecutionServiceImplTest {
 
         codeExecutionService.executeSubmission(submission);
 
-        /*
-         * Docker is started with:
-         *
-         * --network none
-         *
-         * Therefore the submitted program cannot access
-         * the internet.
-         *
-         * The program should therefore fail at runtime.
-         */
         assertEquals(
                 SubmissionStatus.RUNTIME_ERROR,
                 submission.getStatus()
