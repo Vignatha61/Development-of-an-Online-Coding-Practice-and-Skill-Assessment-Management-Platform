@@ -2,7 +2,6 @@
 package com.codingchallenge.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 public class EmailService {
 
     private static final String RESEND_API_URL =
@@ -27,7 +25,9 @@ public class EmailService {
                     .connectTimeout(Duration.ofSeconds(15))
                     .build();
 
-    private final ObjectMapper objectMapper;
+    // Create the mapper directly instead of injecting a Spring bean.
+    private static final ObjectMapper OBJECT_MAPPER =
+            new ObjectMapper();
 
     @Value("${RESEND_API_KEY}")
     private String resendApiKey;
@@ -35,18 +35,9 @@ public class EmailService {
     @Value("${RESEND_FROM_EMAIL}")
     private String fromEmail;
 
-    // =========================================================
-    // SEND EMAIL USING RESEND HTTPS API
-    // =========================================================
-
-    public void sendEmail(
-            String to,
-            String subject,
-            String text
-    ) {
+    public void sendEmail(String to, String subject, String text) {
 
         try {
-
             Map<String, Object> emailPayload = Map.of(
                     "from", fromEmail,
                     "to", List.of(to),
@@ -55,32 +46,16 @@ public class EmailService {
             );
 
             String requestBody =
-                    objectMapper.writeValueAsString(emailPayload);
+                    OBJECT_MAPPER.writeValueAsString(emailPayload);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(RESEND_API_URL))
                     .timeout(Duration.ofSeconds(30))
-                    .header(
-                            "Authorization",
-                            "Bearer " + resendApiKey
-                    )
-                    .header(
-                            "Content-Type",
-                            "application/json"
-                    )
-                    .header(
-                            "Accept",
-                            "application/json"
-                    )
-                    .header(
-                            "User-Agent",
-                            "CodeVignexa/1.0"
-                    )
-                    .POST(
-                            HttpRequest.BodyPublishers.ofString(
-                                    requestBody
-                            )
-                    )
+                    .header("Authorization", "Bearer " + resendApiKey)
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .header("User-Agent", "CodeVignexa/1.0")
+                    .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                     .build();
 
             HttpResponse<String> response =
@@ -105,22 +80,16 @@ public class EmailService {
             Thread.currentThread().interrupt();
 
             throw new IllegalStateException(
-                    "Email sending was interrupted.",
-                    e
+                    "Email sending was interrupted.", e
             );
 
         } catch (IOException e) {
 
             throw new IllegalStateException(
-                    "Unable to communicate with Resend email API.",
-                    e
+                    "Unable to communicate with Resend email API.", e
             );
         }
     }
-
-    // =========================================================
-    // SEND REGISTRATION OTP EMAIL
-    // =========================================================
 
     public void sendOtpEmail(
             String to,
