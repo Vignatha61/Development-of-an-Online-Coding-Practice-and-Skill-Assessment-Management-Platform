@@ -1,3 +1,4 @@
+
 package com.codingchallenge.config;
 
 import com.codingchallenge.security.jwt.JwtAuthenticationFilter;
@@ -30,6 +31,12 @@ public class SecurityConfig {
     ) throws Exception {
 
         http
+
+                // =================================================
+                // CORS
+                // =================================================
+
+                .cors(cors -> {})
 
                 // =================================================
                 // CSRF
@@ -107,11 +114,6 @@ public class SecurityConfig {
 
                         // =========================================
                         // SUBMISSION APIs
-                        //
-                        // Authentication is required.
-                        //
-                        // Ownership is additionally checked inside
-                        // SubmissionServiceImpl.
                         // =========================================
 
                         .requestMatchers(
