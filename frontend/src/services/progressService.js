@@ -1,47 +1,37 @@
-import axios from "axios";
 
+import axios from "axios";
 
 // =========================================================
 // API URL
 // =========================================================
 
 const API_URL =
-    "http://localhost:8080/api/progress";
-
+    "https://coding-platform-backend-bjle.onrender.com/api/progress";
 
 // =========================================================
 // AUTH CONFIG
 // =========================================================
 
 const authConfig = () => {
-
     const token =
-        localStorage.getItem(
-            "token"
-        );
-
+        localStorage.getItem("token");
 
     return token
         ? {
             headers: {
-                Authorization:
-                    `Bearer ${token}`,
+                Authorization: `Bearer ${token}`,
             },
         }
         : {};
 };
 
-
 // =========================================================
 // CURRENT USER HEATMAP
 // =========================================================
 
-export const getSubmissionHeatmap =
-    () => {
-
-        return axios.get(
-            `${API_URL}/heatmap`,
-            authConfig()
-        );
-
-    };
+export const getSubmissionHeatmap = () => {
+    return axios.get(
+        `${API_URL}/heatmap`,
+        authConfig()
+    );
+};
