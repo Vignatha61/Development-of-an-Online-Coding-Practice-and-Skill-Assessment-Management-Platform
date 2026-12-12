@@ -1,5 +1,5 @@
-
 package com.codingchallenge.service.impl;
+
 import com.codingchallenge.dto.response.RunSampleResponse;
 import com.codingchallenge.dto.response.SampleTestCaseResultResponse;
 import com.codingchallenge.entity.ContestSubmission;
@@ -12,312 +12,208 @@ import com.codingchallenge.repository.SubmissionRepository;
 import com.codingchallenge.repository.SubmissionResultRepository;
 import com.codingchallenge.repository.TestCaseRepository;
 import com.codingchallenge.service.CodeExecutionService;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-
-import java.time.Duration;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class CodeExecutionServiceImpl implements CodeExecutionService {
 
-    private static final String API_URL =
-            "https://api.onlinecompiler.io/api/run-tests/";
+    // =========================================================
+    // EXECUTION LIMITS
+    // =========================================================
 
-    private static final int TIME_LIMIT_SECONDS = 5;
-    private static final int MEMORY_LIMIT_MB = 512;
+    private static final long PROGRAM_TIMEOUT_SECONDS = 5L;
 
-    // Keep each request below the Free-plan maximum.
-    private static final int TEST_BATCH_SIZE = 20;
+    private static final long DOCKER_OPERATION_TIMEOUT_SECONDS = 30L;
 
-    private static final HttpClient HTTP_CLIENT =
-            HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(15))
-                    .build();
+    private static final String MEMORY_LIMIT = "512m";
+
+    // =========================================================
+    // MEMORY MARKER
+    // =========================================================
+
+    private static final String MEMORY_MARKER =
+            "__MEMORY_USAGE_BYTES__=";
+
+    // =========================================================
+    // DOCKER IMAGES
+    // =========================================================
+
+    private static final String JAVA_IMAGE =
+            "eclipse-temurin:17-jdk";
+
+    private static final String PYTHON_IMAGE =
+            "python:3.11";
+
+    private static final String CPP_IMAGE =
+            "gcc:latest";
+
+    private static final String JAVASCRIPT_IMAGE =
+            "node:22";
+
+    // =========================================================
+    // REPOSITORIES
+    // =========================================================
 
     private final SubmissionRepository submissionRepository;
+
     private final ContestSubmissionRepository contestSubmissionRepository;
+
     private final TestCaseRepository testCaseRepository;
+
     private final SubmissionResultRepository submissionResultRepository;
-    private final ObjectMapper objectMapper;
-
-    @Value("${ONLINECOMPILER_API_KEY:}")
-    private String apiKey;
-
-    private record ExecutionResult(
-            SubmissionStatus status,
-            String actualOutput,
-            String errorMessage,
-            long executionTime,
-            long memoryUsed,
-            boolean skipped
-    ) {}
 
     // =========================================================
     // NORMAL SUBMISSION
     // =========================================================
 
     @Override
-    public Submission executeSubmission(Submission submission) {
+    public Submission executeSubmission(
+            Submission submission
+    ) {
 
-        submission.setStatus(SubmissionStatus.RUNNING);
+        submission.setStatus(
+                SubmissionStatus.RUNNING
+        );
+
         submission.setErrorMessage(null);
+
         submission.setExecutionTime(0L);
+
         submission.setMemoryUsed(0L);
+
         submission.setTotalTestCases(0);
+
         submission.setPassedTestCases(0);
+
         submission.setFailedTestCases(0);
 
         submissionRepository.save(submission);
 
         if (submission.getId() != null) {
-            submissionResultRepository.deleteBySubmissionId(
-                    submission.getId()
-            );
+
+            submissionResultRepository
+                    .deleteBySubmissionId(
+                            submission.getId()
+                    );
         }
 
         try {
+
             if (submission.getLanguage() == null
                     || submission.getLanguage().isBlank()) {
 
-                return failSubmission(
-                        submission,
-                        SubmissionStatus.COMPILATION_ERROR,
+                submission.setErrorMessage(
                         "Programming language was not provided."
                 );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        0L,
+                        0L
+                );
+
+                return submission;
             }
 
             if (submission.getSourceCode() == null
                     || submission.getSourceCode().isBlank()) {
 
-                return failSubmission(
-                        submission,
-                        SubmissionStatus.COMPILATION_ERROR,
+                submission.setErrorMessage(
                         "Source code is required."
                 );
-            }
 
-            if (submission.getProblem() == null
-                    || submission.getProblem().getId() == null) {
-
-                return failSubmission(
-                        submission,
-                        SubmissionStatus.RUNTIME_ERROR,
-                        "Problem is required."
-                );
-            }
-
-            String compiler = getCompilerId(submission.getLanguage());
-
-            if (compiler == null) {
-                return failSubmission(
+                updateSubmission(
                         submission,
                         SubmissionStatus.COMPILATION_ERROR,
-                        "Unsupported programming language: "
-                                + submission.getLanguage()
+                        0L,
+                        0L
                 );
+
+                return submission;
             }
 
-            List<TestCase> testCases =
-                    testCaseRepository.findByProblemIdOrderByOrderIndexAsc(
-                            submission.getProblem().getId()
+            String language =
+                    submission.getLanguage()
+                            .trim()
+                            .toLowerCase();
+
+            switch (language) {
+
+                case "java" ->
+                        executeJava(submission);
+
+                case "python" ->
+                        executePython(submission);
+
+                case "cpp",
+                     "c++" ->
+                        executeCpp(submission);
+
+                case "javascript",
+                     "js",
+                     "node",
+                     "nodejs" ->
+                        executeJavaScript(submission);
+
+                default -> {
+
+                    submission.setErrorMessage(
+                            "Unsupported programming language: "
+                                    + submission.getLanguage()
                     );
 
-            runNormalTestCases(
-                    submission,
-                    testCases,
-                    compiler
-            );
+                    updateSubmission(
+                            submission,
+                            SubmissionStatus.COMPILATION_ERROR,
+                            0L,
+                            0L
+                    );
+                }
+            }
 
         } catch (Exception e) {
+
             log.error(
-                    "OnlineCompiler execution failed for submission {}",
+                    "Code execution failed for submission {}",
                     submission.getId(),
                     e
             );
 
-            return failSubmission(
-                    submission,
-                    SubmissionStatus.RUNTIME_ERROR,
-                    getExceptionMessage(e)
-            );
-        }
+            String error =
+                    getExceptionMessage(e);
 
-        return submissionRepository.findById(submission.getId())
-                .orElse(submission);
-    }
+            submission.setErrorMessage(error);
 
-    // =========================================================
-    // NORMAL SUBMISSION TEST CASES
-    // =========================================================
-
-    private void runNormalTestCases(
-            Submission submission,
-            List<TestCase> testCases,
-            String compiler
-    ) throws Exception {
-
-        int totalCases = testCases.size();
-
-        submission.setTotalTestCases(totalCases);
-        submission.setPassedTestCases(0);
-        submission.setFailedTestCases(0);
-        submission.setExecutionTime(0L);
-        submission.setMemoryUsed(0L);
-
-        submissionRepository.save(submission);
-
-        if (testCases.isEmpty()) {
             updateSubmission(
                     submission,
-                    SubmissionStatus.ACCEPTED,
-                    0L,
-                    0L
+                    SubmissionStatus.RUNTIME_ERROR,
+                    submission.getExecutionTime() == null
+                            ? 0L
+                            : submission.getExecutionTime(),
+                    submission.getMemoryUsed() == null
+                            ? 0L
+                            : submission.getMemoryUsed()
             );
-            return;
         }
 
-        int passed = 0;
-        int failed = 0;
-
-        long totalTime = 0L;
-        long maximumMemory = 0L;
-
-        SubmissionStatus finalStatus = SubmissionStatus.ACCEPTED;
-        String finalError = null;
-
-        boolean stop = false;
-
-        for (int start = 0;
-             start < testCases.size() && !stop;
-             start += TEST_BATCH_SIZE) {
-
-            int end = Math.min(
-                    start + TEST_BATCH_SIZE,
-                    testCases.size()
-            );
-
-            List<TestCase> batch =
-                    testCases.subList(start, end);
-
-            JsonNode response = callRunTests(
-                    submission.getSourceCode(),
-                    compiler,
-                    batch,
-                    true
-            );
-
-            JsonNode results = response.path("tests");
-
-            if (!results.isArray()
-                    || results.size() != batch.size()) {
-                throw new IllegalStateException(
-                        "OnlineCompiler returned an incomplete test result."
-                );
-            }
-
-            for (int i = 0; i < batch.size(); i++) {
-
-                TestCase testCase = batch.get(i);
-                JsonNode item = results.get(i);
-
-                ExecutionResult result =
-                        parseExecutionResult(item, response);
-
-                if (result.skipped()) {
-                    break;
-                }
-
-                totalTime += result.executionTime();
-                maximumMemory = Math.max(
-                        maximumMemory,
-                        result.memoryUsed()
-                );
-
-                SubmissionStatus status = result.status();
-
-                // Preserve the application's original output comparison.
-                if (!Boolean.TRUE.equals(testCase.getHidden())
-                        && status == SubmissionStatus.WRONG_ANSWER
-                        && normalizeOutput(result.actualOutput())
-                        .equals(normalizeOutput(
-                                testCase.getExpectedOutput()
-                        ))) {
-
-                    status = SubmissionStatus.ACCEPTED;
-                }
-
-                if (status == SubmissionStatus.ACCEPTED) {
-                    passed++;
-                } else {
-                    failed++;
-                }
-
-                SubmissionResult savedResult =
-                        SubmissionResult.builder()
-                                .submission(submission)
-                                .testCase(testCase)
-                                .status(status)
-                                .executionTime(result.executionTime())
-                                .memoryUsed(result.memoryUsed())
-                                .actualOutput(
-                                        Boolean.TRUE.equals(testCase.getHidden())
-                                                ? null
-                                                : normalizeOutput(
-                                                        result.actualOutput()
-                                                )
-                                )
-                                .errorMessage(
-                                        status == SubmissionStatus.ACCEPTED
-                                                ? null
-                                                : result.errorMessage()
-                                )
-                                .build();
-
-                submissionResultRepository.save(savedResult);
-
-                submission.setPassedTestCases(passed);
-                submission.setFailedTestCases(failed);
-                submission.setExecutionTime(totalTime);
-                submission.setMemoryUsed(maximumMemory);
-
-                submissionRepository.save(submission);
-
-                if (status != SubmissionStatus.ACCEPTED) {
-                    finalStatus = status;
-                    finalError = result.errorMessage();
-                    stop = true;
-                    break;
-                }
-            }
-        }
-
-        submission.setErrorMessage(finalError);
-
-        updateSubmission(
-                submission,
-                finalStatus,
-                totalTime,
-                maximumMemory
-        );
+        return submissionRepository
+                .findById(submission.getId())
+                .orElse(submission);
     }
 
     // =========================================================
@@ -333,221 +229,1130 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
             return null;
         }
 
-        submission.setStatus(SubmissionStatus.RUNNING);
+        submission.setStatus(
+                SubmissionStatus.RUNNING
+        );
+
         submission.setErrorMessage(null);
+
         submission.setExecutionTime(0L);
+
         submission.setMemoryUsed(0L);
+
         submission.setTotalTestCases(0);
+
         submission.setPassedTestCases(0);
+
         submission.setFailedTestCases(0);
 
         contestSubmissionRepository.save(submission);
 
         try {
+
+            // -------------------------------------------------
+            // VALIDATE LANGUAGE
+            // -------------------------------------------------
+
             if (submission.getLanguage() == null
                     || submission.getLanguage().isBlank()) {
 
-                return failContestSubmission(
-                        submission,
-                        SubmissionStatus.COMPILATION_ERROR,
+                submission.setErrorMessage(
                         "Programming language was not provided."
                 );
+
+                updateContestSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        0L,
+                        0L
+                );
+
+                return submission;
             }
+
+            // -------------------------------------------------
+            // VALIDATE SOURCE CODE
+            // -------------------------------------------------
 
             if (submission.getSourceCode() == null
                     || submission.getSourceCode().isBlank()) {
 
-                return failContestSubmission(
-                        submission,
-                        SubmissionStatus.COMPILATION_ERROR,
+                submission.setErrorMessage(
                         "Source code is required."
                 );
+
+                updateContestSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        0L,
+                        0L
+                );
+
+                return submission;
             }
+
+            // -------------------------------------------------
+            // VALIDATE PROBLEM
+            // -------------------------------------------------
 
             if (submission.getProblem() == null
                     || submission.getProblem().getId() == null) {
 
-                return failContestSubmission(
-                        submission,
-                        SubmissionStatus.RUNTIME_ERROR,
+                submission.setErrorMessage(
                         "Contest problem is required."
                 );
-            }
 
-            String compiler = getCompilerId(submission.getLanguage());
-
-            if (compiler == null) {
-                return failContestSubmission(
+                updateContestSubmission(
                         submission,
-                        SubmissionStatus.COMPILATION_ERROR,
-                        "Unsupported programming language: "
-                                + submission.getLanguage()
+                        SubmissionStatus.RUNTIME_ERROR,
+                        0L,
+                        0L
                 );
+
+                return submission;
             }
 
-            List<TestCase> testCases =
-                    testCaseRepository.findByProblemIdOrderByOrderIndexAsc(
-                            submission.getProblem().getId()
+            String language =
+                    submission.getLanguage()
+                            .trim()
+                            .toLowerCase();
+
+            Path directory =
+                    Files.createTempDirectory(
+                            "coding-contest-"
                     );
 
-            runContestTestCases(
-                    submission,
-                    testCases,
-                    compiler
-            );
+            try {
+
+                String image;
+
+                String sourceFile;
+
+                String compileCommand;
+
+                String runCommand;
+
+                // ---------------------------------------------
+                // LANGUAGE CONFIGURATION
+                // ---------------------------------------------
+
+                switch (language) {
+
+                    case "java" -> {
+
+                        image = JAVA_IMAGE;
+
+                        sourceFile = "Main.java";
+
+                        compileCommand =
+                                "javac Main.java";
+
+                        runCommand =
+                                "java Main";
+                    }
+
+                    case "python" -> {
+
+                        image = PYTHON_IMAGE;
+
+                        sourceFile = "Main.py";
+
+                        compileCommand =
+                                "python -B -m py_compile Main.py";
+
+                        runCommand =
+                                "python Main.py";
+                    }
+
+                    case "cpp",
+                         "c++" -> {
+
+                        image = CPP_IMAGE;
+
+                        sourceFile = "Main.cpp";
+
+                        compileCommand =
+                                "g++ Main.cpp -o Main";
+
+                        runCommand =
+                                "./Main";
+                    }
+
+                    case "javascript",
+                         "js",
+                         "node",
+                         "nodejs" -> {
+
+                        image = JAVASCRIPT_IMAGE;
+
+                        sourceFile = "Main.js";
+
+                        compileCommand =
+                                "node --check Main.js";
+
+                        runCommand =
+                                "node Main.js";
+                    }
+
+                    default -> {
+
+                        submission.setErrorMessage(
+                                "Unsupported programming language: "
+                                        + submission.getLanguage()
+                        );
+
+                        updateContestSubmission(
+                                submission,
+                                SubmissionStatus.COMPILATION_ERROR,
+                                0L,
+                                0L
+                        );
+
+                        return submission;
+                    }
+                }
+
+                // ---------------------------------------------
+                // WRITE SOURCE CODE
+                // ---------------------------------------------
+
+                Files.writeString(
+                        directory.resolve(sourceFile),
+                        submission.getSourceCode(),
+                        StandardCharsets.UTF_8
+                );
+
+                // ---------------------------------------------
+                // COMPILE
+                // ---------------------------------------------
+
+                DockerResult compilation =
+                        runDocker(
+                                image,
+                                directory,
+                                compileCommand,
+                                false
+                        );
+
+                if (compilation.timedOut()) {
+
+                    submission.setErrorMessage(
+                            "Compilation exceeded "
+                                    + PROGRAM_TIMEOUT_SECONDS
+                                    + " seconds."
+                    );
+
+                    updateContestSubmission(
+                            submission,
+                            SubmissionStatus.TIME_LIMIT_EXCEEDED,
+                            compilation.executionTime(),
+                            compilation.memoryUsed()
+                    );
+
+                    return submission;
+                }
+
+                if (compilation.exitCode() != 0) {
+
+                    submission.setErrorMessage(
+                            getBestErrorMessage(
+                                    compilation
+                            )
+                    );
+
+                    updateContestSubmission(
+                            submission,
+                            SubmissionStatus.COMPILATION_ERROR,
+                            compilation.executionTime(),
+                            compilation.memoryUsed()
+                    );
+
+                    return submission;
+                }
+
+                // ---------------------------------------------
+                // RUN CONTEST TEST CASES
+                // ---------------------------------------------
+
+                runContestTestCases(
+                        submission,
+                        directory,
+                        image,
+                        runCommand
+                );
+
+            } finally {
+
+                deleteDirectory(directory);
+            }
 
         } catch (Exception e) {
+
             log.error(
-                    "Contest execution failed for submission {}",
+                    "Contest code execution failed for submission {}",
                     submission.getId(),
                     e
             );
 
-            return failContestSubmission(
+            String error =
+                    getExceptionMessage(e);
+
+            submission.setErrorMessage(error);
+
+            updateContestSubmission(
                     submission,
                     SubmissionStatus.RUNTIME_ERROR,
-                    getExceptionMessage(e)
+                    submission.getExecutionTime() == null
+                            ? 0L
+                            : submission.getExecutionTime(),
+                    submission.getMemoryUsed() == null
+                            ? 0L
+                            : submission.getMemoryUsed()
             );
         }
 
-        return contestSubmissionRepository.findById(submission.getId())
+        return contestSubmissionRepository
+                .findById(submission.getId())
                 .orElse(submission);
     }
 
     // =========================================================
-    // CONTEST TEST CASES
+    // RUN CONTEST TEST CASES
     // =========================================================
 
     private void runContestTestCases(
             ContestSubmission submission,
-            List<TestCase> testCases,
-            String compiler
+            Path directory,
+            String image,
+            String command
     ) throws Exception {
 
-        int totalCases = testCases.size();
+        List<TestCase> testCases =
+                testCaseRepository
+                        .findByProblemIdOrderByOrderIndexAsc(
+                                submission
+                                        .getProblem()
+                                        .getId()
+                        );
 
-        submission.setTotalTestCases(totalCases);
+        int totalCases =
+                testCases.size();
+
+        submission.setTotalTestCases(
+                totalCases
+        );
+
         submission.setPassedTestCases(0);
+
         submission.setFailedTestCases(0);
 
-        contestSubmissionRepository.save(submission);
+        submission.setExecutionTime(0L);
+
+        submission.setMemoryUsed(0L);
+
+        submission.setErrorMessage(null);
+
+        contestSubmissionRepository.save(
+                submission
+        );
 
         if (testCases.isEmpty()) {
+
             updateContestSubmission(
                     submission,
                     SubmissionStatus.ACCEPTED,
                     0L,
                     0L
             );
+
             return;
         }
 
-        int passed = 0;
-        int failed = 0;
+        long totalExecutionTime = 0L;
 
-        long totalTime = 0L;
-        long maximumMemory = 0L;
+        long maximumMemoryUsed = 0L;
 
-        SubmissionStatus finalStatus = SubmissionStatus.ACCEPTED;
-        String finalError = null;
+        int passedCases = 0;
 
-        boolean stop = false;
+        int failedCases = 0;
 
-        for (int start = 0;
-             start < testCases.size() && !stop;
-             start += TEST_BATCH_SIZE) {
+        SubmissionStatus finalStatus =
+                SubmissionStatus.ACCEPTED;
 
-            int end = Math.min(
-                    start + TEST_BATCH_SIZE,
-                    testCases.size()
+        String finalErrorMessage = null;
+
+        for (TestCase testCase : testCases) {
+
+            // ---------------------------------------------
+            // INPUT FILE
+            // ---------------------------------------------
+
+            Path inputFile =
+                    directory.resolve(
+                            "input.txt"
+                    );
+
+            Files.writeString(
+                    inputFile,
+                    testCase.getInput() == null
+                            ? ""
+                            : testCase.getInput(),
+                    StandardCharsets.UTF_8
             );
 
-            List<TestCase> batch =
-                    testCases.subList(start, end);
+            // ---------------------------------------------
+            // EXECUTION
+            // ---------------------------------------------
 
-            JsonNode response = callRunTests(
-                    submission.getSourceCode(),
-                    compiler,
-                    batch,
-                    true
-            );
+            String executionCommand =
+                    command
+                            + " < input.txt";
 
-            JsonNode results = response.path("tests");
+            DockerResult result =
+                    runDocker(
+                            image,
+                            directory,
+                            executionCommand,
+                            true
+                    );
 
-            if (!results.isArray()
-                    || results.size() != batch.size()) {
-                throw new IllegalStateException(
-                        "OnlineCompiler returned an incomplete contest result."
-                );
+            totalExecutionTime +=
+                    result.executionTime();
+
+            maximumMemoryUsed =
+                    Math.max(
+                            maximumMemoryUsed,
+                            result.memoryUsed()
+                    );
+
+            String actualOutput =
+                    normalizeOutput(
+                            result.output()
+                    );
+
+            String expectedOutput =
+                    normalizeOutput(
+                            testCase.getExpectedOutput()
+                    );
+
+            SubmissionStatus status;
+
+            String errorMessage = null;
+
+            // ---------------------------------------------
+            // TIME LIMIT
+            // ---------------------------------------------
+
+            if (result.timedOut()) {
+
+                status =
+                        SubmissionStatus.TIME_LIMIT_EXCEEDED;
+
+                errorMessage =
+                        "Program execution exceeded "
+                                + PROGRAM_TIMEOUT_SECONDS
+                                + " seconds.";
+
             }
 
-            for (int i = 0; i < batch.size(); i++) {
+            // ---------------------------------------------
+            // MEMORY LIMIT
+            // ---------------------------------------------
 
-                ExecutionResult result =
-                        parseExecutionResult(
-                                results.get(i),
-                                response
+            else if (
+                    result.exitCode() == 137
+                            || containsMemoryError(
+                            result.output()
+                    )
+                            || containsMemoryError(
+                            result.errorOutput()
+                    )
+            ) {
+
+                status =
+                        SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
+
+                errorMessage =
+                        "Memory limit of "
+                                + MEMORY_LIMIT
+                                + " exceeded.";
+
+            }
+
+            // ---------------------------------------------
+            // RUNTIME ERROR
+            // ---------------------------------------------
+
+            else if (result.exitCode() != 0) {
+
+                status =
+                        SubmissionStatus.RUNTIME_ERROR;
+
+                errorMessage =
+                        getBestErrorMessage(
+                                result
                         );
 
-                if (result.skipped()) {
-                    break;
-                }
+            }
 
-                totalTime += result.executionTime();
+            // ---------------------------------------------
+            // WRONG ANSWER
+            // ---------------------------------------------
 
-                maximumMemory = Math.max(
-                        maximumMemory,
-                        result.memoryUsed()
-                );
+            else if (
+                    !actualOutput.equals(
+                            expectedOutput
+                    )
+            ) {
 
-                SubmissionStatus status = result.status();
+                status =
+                        SubmissionStatus.WRONG_ANSWER;
 
-                TestCase testCase = batch.get(i);
+                errorMessage =
+                        "Expected output does not match actual output.";
 
-                if (!Boolean.TRUE.equals(testCase.getHidden())
-                        && status == SubmissionStatus.WRONG_ANSWER
-                        && normalizeOutput(result.actualOutput())
-                        .equals(normalizeOutput(
-                                testCase.getExpectedOutput()
-                        ))) {
+            }
 
-                    status = SubmissionStatus.ACCEPTED;
-                }
+            // ---------------------------------------------
+            // ACCEPTED
+            // ---------------------------------------------
 
-                if (status == SubmissionStatus.ACCEPTED) {
-                    passed++;
-                } else {
-                    failed++;
-                }
+            else {
 
-                submission.setPassedTestCases(passed);
-                submission.setFailedTestCases(failed);
-                submission.setExecutionTime(totalTime);
-                submission.setMemoryUsed(maximumMemory);
+                status =
+                        SubmissionStatus.ACCEPTED;
+            }
 
-                contestSubmissionRepository.save(submission);
+            // ---------------------------------------------
+            // COUNTERS
+            // ---------------------------------------------
 
-                if (status != SubmissionStatus.ACCEPTED) {
-                    finalStatus = status;
-                    finalError = result.errorMessage();
-                    stop = true;
-                    break;
-                }
+            if (status ==
+                    SubmissionStatus.ACCEPTED) {
+
+                passedCases++;
+
+            } else {
+
+                failedCases++;
+            }
+
+            // ---------------------------------------------
+            // UPDATE CONTEST SUBMISSION
+            // ---------------------------------------------
+
+            submission.setPassedTestCases(
+                    passedCases
+            );
+
+            submission.setFailedTestCases(
+                    failedCases
+            );
+
+            submission.setExecutionTime(
+                    totalExecutionTime
+            );
+
+            submission.setMemoryUsed(
+                    maximumMemoryUsed
+            );
+
+            contestSubmissionRepository.save(
+                    submission
+            );
+
+            // ---------------------------------------------
+            // STOP AT FIRST FAILURE
+            // ---------------------------------------------
+
+            if (status !=
+                    SubmissionStatus.ACCEPTED) {
+
+                finalStatus = status;
+
+                finalErrorMessage =
+                        errorMessage;
+
+                break;
             }
         }
 
-        submission.setErrorMessage(finalError);
+        // ---------------------------------------------
+        // FINAL RESULT
+        // ---------------------------------------------
+
+        submission.setErrorMessage(
+                finalErrorMessage
+        );
 
         updateContestSubmission(
                 submission,
                 finalStatus,
-                totalTime,
-                maximumMemory
+                totalExecutionTime,
+                maximumMemoryUsed
         );
     }
 
     // =========================================================
-    // RUN VISIBLE SAMPLE TEST CASES
+    // JAVA EXECUTION
+    // =========================================================
+
+    private void executeJava(
+            Submission submission
+    ) throws Exception {
+
+        Path directory =
+                Files.createTempDirectory(
+                        "coding-java-"
+                );
+
+        try {
+
+            Files.writeString(
+                    directory.resolve("Main.java"),
+                    submission.getSourceCode(),
+                    StandardCharsets.UTF_8
+            );
+
+            DockerResult compilation =
+                    runDocker(
+                            JAVA_IMAGE,
+                            directory,
+                            "javac Main.java",
+                            false
+                    );
+
+            if (compilation.timedOut()) {
+
+                submission.setErrorMessage(
+                        "Compilation exceeded "
+                                + PROGRAM_TIMEOUT_SECONDS
+                                + " seconds."
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.TIME_LIMIT_EXCEEDED,
+                        compilation.executionTime(),
+                        compilation.memoryUsed()
+                );
+
+                return;
+            }
+
+            if (compilation.exitCode() != 0) {
+
+                submission.setErrorMessage(
+                        getBestErrorMessage(
+                                compilation
+                        )
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        compilation.executionTime(),
+                        compilation.memoryUsed()
+                );
+
+                return;
+            }
+
+            runTestCases(
+                    submission,
+                    directory,
+                    JAVA_IMAGE,
+                    "java Main"
+            );
+
+        } finally {
+
+            deleteDirectory(directory);
+        }
+    }
+
+    // =========================================================
+    // PYTHON EXECUTION
+    // =========================================================
+
+    private void executePython(
+            Submission submission
+    ) throws Exception {
+
+        Path directory =
+                Files.createTempDirectory(
+                        "coding-python-"
+                );
+
+        try {
+
+            Files.writeString(
+                    directory.resolve("Main.py"),
+                    submission.getSourceCode(),
+                    StandardCharsets.UTF_8
+            );
+
+            DockerResult compilation =
+                    runDocker(
+                            PYTHON_IMAGE,
+                            directory,
+                            "python -B -m py_compile Main.py",
+                            false
+                    );
+
+            if (compilation.timedOut()) {
+
+                submission.setErrorMessage(
+                        "Compilation exceeded "
+                                + PROGRAM_TIMEOUT_SECONDS
+                                + " seconds."
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.TIME_LIMIT_EXCEEDED,
+                        compilation.executionTime(),
+                        compilation.memoryUsed()
+                );
+
+                return;
+            }
+
+            if (compilation.exitCode() != 0) {
+
+                submission.setErrorMessage(
+                        getBestErrorMessage(
+                                compilation
+                        )
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        compilation.executionTime(),
+                        compilation.memoryUsed()
+                );
+
+                return;
+            }
+
+            runTestCases(
+                    submission,
+                    directory,
+                    PYTHON_IMAGE,
+                    "python Main.py"
+            );
+
+        } finally {
+
+            deleteDirectory(directory);
+        }
+    }
+
+    // =========================================================
+    // C++ EXECUTION
+    // =========================================================
+
+    private void executeCpp(
+            Submission submission
+    ) throws Exception {
+
+        Path directory =
+                Files.createTempDirectory(
+                        "coding-cpp-"
+                );
+
+        try {
+
+            Files.writeString(
+                    directory.resolve("Main.cpp"),
+                    submission.getSourceCode(),
+                    StandardCharsets.UTF_8
+            );
+
+            DockerResult compilation =
+                    runDocker(
+                            CPP_IMAGE,
+                            directory,
+                            "g++ Main.cpp -o Main",
+                            false
+                    );
+
+            if (compilation.timedOut()) {
+
+                submission.setErrorMessage(
+                        "Compilation exceeded "
+                                + PROGRAM_TIMEOUT_SECONDS
+                                + " seconds."
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.TIME_LIMIT_EXCEEDED,
+                        compilation.executionTime(),
+                        compilation.memoryUsed()
+                );
+
+                return;
+            }
+
+            if (compilation.exitCode() != 0) {
+
+                submission.setErrorMessage(
+                        getBestErrorMessage(
+                                compilation
+                        )
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        compilation.executionTime(),
+                        compilation.memoryUsed()
+                );
+
+                return;
+            }
+
+            runTestCases(
+                    submission,
+                    directory,
+                    CPP_IMAGE,
+                    "./Main"
+            );
+
+        } finally {
+
+            deleteDirectory(directory);
+        }
+    }
+
+    // =========================================================
+    // JAVASCRIPT EXECUTION
+    // =========================================================
+
+    private void executeJavaScript(
+            Submission submission
+    ) throws Exception {
+
+        Path directory =
+                Files.createTempDirectory(
+                        "coding-javascript-"
+                );
+
+        try {
+
+            Files.writeString(
+                    directory.resolve("Main.js"),
+                    submission.getSourceCode(),
+                    StandardCharsets.UTF_8
+            );
+
+            DockerResult syntaxCheck =
+                    runDocker(
+                            JAVASCRIPT_IMAGE,
+                            directory,
+                            "node --check Main.js",
+                            false
+                    );
+
+            if (syntaxCheck.timedOut()) {
+
+                submission.setErrorMessage(
+                        "Compilation exceeded "
+                                + PROGRAM_TIMEOUT_SECONDS
+                                + " seconds."
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.TIME_LIMIT_EXCEEDED,
+                        syntaxCheck.executionTime(),
+                        syntaxCheck.memoryUsed()
+                );
+
+                return;
+            }
+
+            if (syntaxCheck.exitCode() != 0) {
+
+                submission.setErrorMessage(
+                        getBestErrorMessage(
+                                syntaxCheck
+                        )
+                );
+
+                updateSubmission(
+                        submission,
+                        SubmissionStatus.COMPILATION_ERROR,
+                        syntaxCheck.executionTime(),
+                        syntaxCheck.memoryUsed()
+                );
+
+                return;
+            }
+
+            runTestCases(
+                    submission,
+                    directory,
+                    JAVASCRIPT_IMAGE,
+                    "node Main.js"
+            );
+
+        } finally {
+
+            deleteDirectory(directory);
+        }
+    }
+
+    // =========================================================
+    // NORMAL SUBMISSION TEST CASES
+    // =========================================================
+
+    private void runTestCases(
+            Submission submission,
+            Path directory,
+            String image,
+            String command
+    ) throws Exception {
+
+        List<TestCase> testCases =
+                testCaseRepository
+                        .findByProblemIdOrderByOrderIndexAsc(
+                                submission
+                                        .getProblem()
+                                        .getId()
+                        );
+
+        int totalCases =
+                testCases.size();
+
+        submission.setTotalTestCases(
+                totalCases
+        );
+
+        submission.setPassedTestCases(0);
+
+        submission.setFailedTestCases(0);
+
+        submission.setExecutionTime(0L);
+
+        submission.setMemoryUsed(0L);
+
+        submission.setErrorMessage(null);
+
+        submissionRepository.save(submission);
+
+        if (testCases.isEmpty()) {
+
+            updateSubmission(
+                    submission,
+                    SubmissionStatus.ACCEPTED,
+                    0L,
+                    0L
+            );
+
+            return;
+        }
+
+        long totalExecutionTime = 0L;
+
+        long maximumMemoryUsed = 0L;
+
+        int passedCases = 0;
+
+        int failedCases = 0;
+
+        SubmissionStatus finalStatus =
+                SubmissionStatus.ACCEPTED;
+
+        String finalErrorMessage = null;
+
+        for (TestCase testCase : testCases) {
+
+            Path inputFile =
+                    directory.resolve(
+                            "input.txt"
+                    );
+
+            Files.writeString(
+                    inputFile,
+                    testCase.getInput() == null
+                            ? ""
+                            : testCase.getInput(),
+                    StandardCharsets.UTF_8
+            );
+
+            String executionCommand =
+                    command
+                            + " < input.txt";
+
+            DockerResult result =
+                    runDocker(
+                            image,
+                            directory,
+                            executionCommand,
+                            true
+                    );
+
+            totalExecutionTime +=
+                    result.executionTime();
+
+            maximumMemoryUsed =
+                    Math.max(
+                            maximumMemoryUsed,
+                            result.memoryUsed()
+                    );
+
+            String actualOutput =
+                    normalizeOutput(
+                            result.output()
+                    );
+
+            String expectedOutput =
+                    normalizeOutput(
+                            testCase.getExpectedOutput()
+                    );
+
+            SubmissionStatus status;
+
+            String errorMessage = null;
+
+            if (result.timedOut()) {
+
+                status =
+                        SubmissionStatus.TIME_LIMIT_EXCEEDED;
+
+                errorMessage =
+                        "Program execution exceeded "
+                                + PROGRAM_TIMEOUT_SECONDS
+                                + " seconds.";
+
+            } else if (
+                    result.exitCode() == 137
+                            || containsMemoryError(
+                            result.output()
+                    )
+                            || containsMemoryError(
+                            result.errorOutput()
+                    )
+            ) {
+
+                status =
+                        SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
+
+                errorMessage =
+                        "Memory limit of "
+                                + MEMORY_LIMIT
+                                + " exceeded.";
+
+            } else if (result.exitCode() != 0) {
+
+                status =
+                        SubmissionStatus.RUNTIME_ERROR;
+
+                errorMessage =
+                        getBestErrorMessage(
+                                result
+                        );
+
+            } else if (
+                    !actualOutput.equals(
+                            expectedOutput
+                    )
+            ) {
+
+                status =
+                        SubmissionStatus.WRONG_ANSWER;
+
+                errorMessage =
+                        "Expected output does not match actual output.";
+
+            } else {
+
+                status =
+                        SubmissionStatus.ACCEPTED;
+            }
+
+            if (status ==
+                    SubmissionStatus.ACCEPTED) {
+
+                passedCases++;
+
+            } else {
+
+                failedCases++;
+            }
+
+            SubmissionResult submissionResult =
+                    SubmissionResult.builder()
+                            .submission(submission)
+                            .testCase(testCase)
+                            .status(status)
+                            .executionTime(
+                                    result.executionTime()
+                            )
+                            .memoryUsed(
+                                    result.memoryUsed()
+                            )
+                            .actualOutput(
+                                    actualOutput
+                            )
+                            .errorMessage(
+                                    errorMessage
+                            )
+                            .build();
+
+            submissionResultRepository.save(
+                    submissionResult
+            );
+
+            submission.setPassedTestCases(
+                    passedCases
+            );
+
+            submission.setFailedTestCases(
+                    failedCases
+            );
+
+            submission.setExecutionTime(
+                    totalExecutionTime
+            );
+
+            submission.setMemoryUsed(
+                    maximumMemoryUsed
+            );
+
+            submissionRepository.save(
+                    submission
+            );
+
+            if (status !=
+                    SubmissionStatus.ACCEPTED) {
+
+                finalStatus = status;
+
+                finalErrorMessage =
+                        errorMessage;
+
+                break;
+            }
+        }
+
+        submission.setErrorMessage(
+                finalErrorMessage
+        );
+
+        updateSubmission(
+                submission,
+                finalStatus,
+                totalExecutionTime,
+                maximumMemoryUsed
+        );
+    }
+
+    // =========================================================
+    // RUN SAMPLE TEST CASES
     // =========================================================
 
     @Override
@@ -557,43 +1362,44 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
             String language
     ) {
 
-        List<SampleTestCaseResultResponse> sampleResults =
+        List<SampleTestCaseResultResponse> results =
                 new ArrayList<>();
 
-        long totalTime = 0L;
-        long maximumMemory = 0L;
+        long totalExecutionTime = 0L;
 
-        int passed = 0;
-        int failed = 0;
+        long maximumMemoryUsed = 0L;
+
+        int passedCases = 0;
+
+        int failedCases = 0;
+
+        Path directory = null;
 
         try {
+
             if (problemId == null) {
+
                 return buildErrorSampleResponse(
                         SubmissionStatus.RUNTIME_ERROR,
                         "Problem ID is required."
                 );
             }
 
-            if (sourceCode == null || sourceCode.isBlank()) {
+            if (sourceCode == null
+                    || sourceCode.isBlank()) {
+
                 return buildErrorSampleResponse(
                         SubmissionStatus.COMPILATION_ERROR,
                         "Source code is required."
                 );
             }
 
-            if (language == null || language.isBlank()) {
+            if (language == null
+                    || language.isBlank()) {
+
                 return buildErrorSampleResponse(
                         SubmissionStatus.COMPILATION_ERROR,
                         "Programming language was not provided."
-                );
-            }
-
-            String compiler = getCompilerId(language);
-
-            if (compiler == null) {
-                return buildErrorSampleResponse(
-                        SubmissionStatus.COMPILATION_ERROR,
-                        "Unsupported programming language: " + language
                 );
             }
 
@@ -604,457 +1410,858 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
                             );
 
             if (testCases.isEmpty()) {
+
                 return RunSampleResponse.builder()
-                        .status(SubmissionStatus.ACCEPTED)
+                        .status(
+                                SubmissionStatus.ACCEPTED
+                        )
                         .totalTestCases(0)
                         .passedTestCases(0)
                         .failedTestCases(0)
                         .executionTime(0L)
                         .memoryUsed(0L)
                         .errorMessage(null)
-                        .testCases(sampleResults)
+                        .testCases(results)
                         .build();
             }
 
-            for (int start = 0;
-                 start < testCases.size();
-                 start += TEST_BATCH_SIZE) {
-
-                int end = Math.min(
-                        start + TEST_BATCH_SIZE,
-                        testCases.size()
-                );
-
-                List<TestCase> batch =
-                        testCases.subList(start, end);
-
-                // Samples continue after wrong answers so that all
-                // visible sample results can be displayed.
-                JsonNode response = callRunTests(
-                        sourceCode,
-                        compiler,
-                        batch,
-                        false
-                );
-
-                JsonNode results = response.path("tests");
-
-                if (!results.isArray()
-                        || results.size() != batch.size()) {
-                    throw new IllegalStateException(
-                            "OnlineCompiler returned incomplete sample results."
+            directory =
+                    Files.createTempDirectory(
+                            "coding-samples-"
                     );
+
+            String normalizedLanguage =
+                    language
+                            .trim()
+                            .toLowerCase();
+
+            String image;
+
+            String compileCommand;
+
+            String runCommand;
+
+            switch (normalizedLanguage) {
+
+                case "java" -> {
+
+                    image = JAVA_IMAGE;
+
+                    Files.writeString(
+                            directory.resolve("Main.java"),
+                            sourceCode,
+                            StandardCharsets.UTF_8
+                    );
+
+                    compileCommand =
+                            "javac Main.java";
+
+                    runCommand =
+                            "java Main";
                 }
 
-                for (int i = 0; i < batch.size(); i++) {
+                case "python" -> {
 
-                    TestCase testCase = batch.get(i);
+                    image = PYTHON_IMAGE;
 
-                    ExecutionResult result =
-                            parseExecutionResult(
-                                    results.get(i),
-                                    response
-                            );
-
-                    if (result.skipped()) {
-                        throw new IllegalStateException(
-                                "OnlineCompiler could not start every sample test. Please try again."
-                        );
-                    }
-
-                    totalTime += result.executionTime();
-
-                    maximumMemory = Math.max(
-                            maximumMemory,
-                            result.memoryUsed()
+                    Files.writeString(
+                            directory.resolve("Main.py"),
+                            sourceCode,
+                            StandardCharsets.UTF_8
                     );
 
-                    SubmissionStatus status = result.status();
+                    compileCommand =
+                            "python -B -m py_compile Main.py";
 
-                    if (status == SubmissionStatus.WRONG_ANSWER
-                            && normalizeOutput(result.actualOutput())
-                            .equals(normalizeOutput(
-                                    testCase.getExpectedOutput()
-                            ))) {
+                    runCommand =
+                            "python Main.py";
+                }
 
-                        status = SubmissionStatus.ACCEPTED;
-                    }
+                case "cpp",
+                     "c++" -> {
 
-                    String error = status == SubmissionStatus.ACCEPTED
-                            ? null
-                            : result.errorMessage();
+                    image = CPP_IMAGE;
 
-                    if (status == SubmissionStatus.ACCEPTED) {
-                        passed++;
-                    } else {
-                        failed++;
-                    }
+                    Files.writeString(
+                            directory.resolve("Main.cpp"),
+                            sourceCode,
+                            StandardCharsets.UTF_8
+                    );
 
-                    sampleResults.add(
-                            SampleTestCaseResultResponse.builder()
-                                    .testCaseId(testCase.getId())
-                                    .orderIndex(testCase.getOrderIndex())
-                                    .input(testCase.getInput())
-                                    .expectedOutput(
-                                            testCase.getExpectedOutput()
-                                    )
-                                    .actualOutput(
-                                            normalizeOutput(
-                                                    result.actualOutput()
-                                            )
-                                    )
-                                    .status(status)
-                                    .executionTime(
-                                            result.executionTime()
-                                    )
-                                    .memoryUsed(
-                                            result.memoryUsed()
-                                    )
-                                    .errorMessage(error)
-                                    .build()
+                    compileCommand =
+                            "g++ Main.cpp -o Main";
+
+                    runCommand =
+                            "./Main";
+                }
+
+                case "javascript",
+                     "js",
+                     "node",
+                     "nodejs" -> {
+
+                    image = JAVASCRIPT_IMAGE;
+
+                    Files.writeString(
+                            directory.resolve("Main.js"),
+                            sourceCode,
+                            StandardCharsets.UTF_8
+                    );
+
+                    compileCommand =
+                            "node --check Main.js";
+
+                    runCommand =
+                            "node Main.js";
+                }
+
+                default -> {
+
+                    return buildErrorSampleResponse(
+                            SubmissionStatus.COMPILATION_ERROR,
+                            "Unsupported programming language: "
+                                    + language
                     );
                 }
             }
 
-            SubmissionStatus finalStatus =
-                    failed == 0
-                            ? SubmissionStatus.ACCEPTED
-                            : determineFinalStatus(sampleResults);
+            DockerResult compilation =
+                    runDocker(
+                            image,
+                            directory,
+                            compileCommand,
+                            false
+                    );
 
-            String finalError =
-                    failed == 0
-                            ? null
-                            : determineFinalErrorMessage(sampleResults);
+            totalExecutionTime +=
+                    compilation.executionTime();
+
+            maximumMemoryUsed =
+                    Math.max(
+                            maximumMemoryUsed,
+                            compilation.memoryUsed()
+                    );
+
+            if (compilation.timedOut()) {
+
+                return RunSampleResponse.builder()
+                        .status(
+                                SubmissionStatus.TIME_LIMIT_EXCEEDED
+                        )
+                        .totalTestCases(
+                                testCases.size()
+                        )
+                        .passedTestCases(0)
+                        .failedTestCases(
+                                testCases.size()
+                        )
+                        .executionTime(
+                                totalExecutionTime
+                        )
+                        .memoryUsed(
+                                maximumMemoryUsed
+                        )
+                        .errorMessage(
+                                "Compilation exceeded "
+                                        + PROGRAM_TIMEOUT_SECONDS
+                                        + " seconds."
+                        )
+                        .testCases(results)
+                        .build();
+            }
+
+            if (compilation.exitCode() != 0) {
+
+                return RunSampleResponse.builder()
+                        .status(
+                                SubmissionStatus.COMPILATION_ERROR
+                        )
+                        .totalTestCases(
+                                testCases.size()
+                        )
+                        .passedTestCases(0)
+                        .failedTestCases(
+                                testCases.size()
+                        )
+                        .executionTime(
+                                totalExecutionTime
+                        )
+                        .memoryUsed(
+                                maximumMemoryUsed
+                        )
+                        .errorMessage(
+                                getBestErrorMessage(
+                                        compilation
+                                )
+                        )
+                        .testCases(results)
+                        .build();
+            }
+
+            for (TestCase testCase : testCases) {
+
+                Path inputFile =
+                        directory.resolve(
+                                "input.txt"
+                        );
+
+                Files.writeString(
+                        inputFile,
+                        testCase.getInput() == null
+                                ? ""
+                                : testCase.getInput(),
+                        StandardCharsets.UTF_8
+                );
+
+                String executionCommand =
+                        runCommand
+                                + " < input.txt";
+
+                DockerResult result =
+                        runDocker(
+                                image,
+                                directory,
+                                executionCommand,
+                                true
+                        );
+
+                totalExecutionTime +=
+                        result.executionTime();
+
+                maximumMemoryUsed =
+                        Math.max(
+                                maximumMemoryUsed,
+                                result.memoryUsed()
+                        );
+
+                String actualOutput =
+                        normalizeOutput(
+                                result.output()
+                        );
+
+                String expectedOutput =
+                        normalizeOutput(
+                                testCase.getExpectedOutput()
+                        );
+
+                SubmissionStatus status;
+
+                String errorMessage = null;
+
+                if (result.timedOut()) {
+
+                    status =
+                            SubmissionStatus.TIME_LIMIT_EXCEEDED;
+
+                    errorMessage =
+                            "Program execution exceeded "
+                                    + PROGRAM_TIMEOUT_SECONDS
+                                    + " seconds.";
+
+                } else if (
+                        result.exitCode() == 137
+                                || containsMemoryError(
+                                result.output()
+                        )
+                                || containsMemoryError(
+                                result.errorOutput()
+                        )
+                ) {
+
+                    status =
+                            SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
+
+                    errorMessage =
+                            "Memory limit of "
+                                    + MEMORY_LIMIT
+                                    + " exceeded.";
+
+                } else if (result.exitCode() != 0) {
+
+                    status =
+                            SubmissionStatus.RUNTIME_ERROR;
+
+                    errorMessage =
+                            getBestErrorMessage(
+                                    result
+                            );
+
+                } else if (
+                        !actualOutput.equals(
+                                expectedOutput
+                        )
+                ) {
+
+                    status =
+                            SubmissionStatus.WRONG_ANSWER;
+
+                    errorMessage =
+                            "Expected output does not match actual output.";
+
+                } else {
+
+                    status =
+                            SubmissionStatus.ACCEPTED;
+                }
+
+                if (status ==
+                        SubmissionStatus.ACCEPTED) {
+
+                    passedCases++;
+
+                } else {
+
+                    failedCases++;
+                }
+
+                results.add(
+                        SampleTestCaseResultResponse.builder()
+                                .testCaseId(
+                                        testCase.getId()
+                                )
+                                .orderIndex(
+                                        testCase.getOrderIndex()
+                                )
+                                .input(
+                                        testCase.getInput()
+                                )
+                                .expectedOutput(
+                                        testCase.getExpectedOutput()
+                                )
+                                .actualOutput(
+                                        actualOutput
+                                )
+                                .status(
+                                        status
+                                )
+                                .executionTime(
+                                        result.executionTime()
+                                )
+                                .memoryUsed(
+                                        result.memoryUsed()
+                                )
+                                .errorMessage(
+                                        errorMessage
+                                )
+                                .build()
+                );
+            }
+
+            SubmissionStatus finalStatus;
+
+            String finalErrorMessage = null;
+
+            if (failedCases == 0) {
+
+                finalStatus =
+                        SubmissionStatus.ACCEPTED;
+
+            } else {
+
+                finalStatus =
+                        determineFinalStatus(
+                                results
+                        );
+
+                finalErrorMessage =
+                        determineFinalErrorMessage(
+                                results
+                        );
+            }
 
             return RunSampleResponse.builder()
                     .status(finalStatus)
-                    .totalTestCases(testCases.size())
-                    .passedTestCases(passed)
-                    .failedTestCases(failed)
-                    .executionTime(totalTime)
-                    .memoryUsed(maximumMemory)
-                    .errorMessage(finalError)
-                    .testCases(sampleResults)
+                    .totalTestCases(
+                            testCases.size()
+                    )
+                    .passedTestCases(
+                            passedCases
+                    )
+                    .failedTestCases(
+                            failedCases
+                    )
+                    .executionTime(
+                            totalExecutionTime
+                    )
+                    .memoryUsed(
+                            maximumMemoryUsed
+                    )
+                    .errorMessage(
+                            finalErrorMessage
+                    )
+                    .testCases(results)
                     .build();
 
         } catch (Exception e) {
+
             log.error(
                     "Sample execution failed for problem {}",
                     problemId,
                     e
             );
 
+            String error =
+                    getExceptionMessage(e);
+
             return RunSampleResponse.builder()
-                    .status(SubmissionStatus.RUNTIME_ERROR)
-                    .totalTestCases(sampleResults.size())
-                    .passedTestCases(passed)
-                    .failedTestCases(failed)
-                    .executionTime(totalTime)
-                    .memoryUsed(maximumMemory)
-                    .errorMessage(getExceptionMessage(e))
-                    .testCases(sampleResults)
+                    .status(
+                            SubmissionStatus.RUNTIME_ERROR
+                    )
+                    .totalTestCases(
+                            results.size()
+                    )
+                    .passedTestCases(
+                            passedCases
+                    )
+                    .failedTestCases(
+                            failedCases
+                    )
+                    .executionTime(
+                            totalExecutionTime
+                    )
+                    .memoryUsed(
+                            maximumMemoryUsed
+                    )
+                    .errorMessage(error)
+                    .testCases(results)
                     .build();
+
+        } finally {
+
+            deleteDirectory(directory);
         }
     }
 
     // =========================================================
-    // ONLINECOMPILER API REQUEST
+    // DOCKER EXECUTION
     // =========================================================
 
-    private JsonNode callRunTests(
-            String sourceCode,
-            String compiler,
-            List<TestCase> testCases,
-            boolean stopOnFailure
+    private DockerResult runDocker(
+            String image,
+            Path directory,
+            String command,
+            boolean enforceProgramTimeout
     ) throws Exception {
 
-        if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException(
-                    "ONLINECOMPILER_API_KEY is missing from the backend environment."
-            );
+        long start =
+                System.currentTimeMillis();
+
+        String stderrFile =
+                "stderr.txt";
+
+        String dockerCommand;
+
+        if (enforceProgramTimeout) {
+
+            dockerCommand =
+                    "timeout --signal=KILL "
+                            + PROGRAM_TIMEOUT_SECONDS
+                            + "s "
+                            + command
+                            + " 2>"
+                            + stderrFile
+                            + "; "
+                            + "EXIT_CODE=$?; "
+                            + "MEMORY_BYTES=$(cat /sys/fs/cgroup/memory.peak 2>/dev/null || "
+                            + "cat /sys/fs/cgroup/memory/memory.max_usage_in_bytes 2>/dev/null || echo 0); "
+                            + "echo '"
+                            + MEMORY_MARKER
+                            + "'$MEMORY_BYTES; "
+                            + "exit $EXIT_CODE";
+
+        } else {
+
+            dockerCommand =
+                    command
+                            + " 2>"
+                            + stderrFile
+                            + "; "
+                            + "EXIT_CODE=$?; "
+                            + "MEMORY_BYTES=$(cat /sys/fs/cgroup/memory.peak 2>/dev/null || "
+                            + "cat /sys/fs/cgroup/memory/memory.max_usage_in_bytes 2>/dev/null || echo 0); "
+                            + "echo '"
+                            + MEMORY_MARKER
+                            + "'$MEMORY_BYTES; "
+                            + "exit $EXIT_CODE";
         }
 
-        ObjectNode requestBody =
-                objectMapper.createObjectNode();
-
-        requestBody.put("compiler", compiler);
-        requestBody.put("code", sourceCode);
-        requestBody.put("time_limit", TIME_LIMIT_SECONDS);
-        requestBody.put("memory_limit", MEMORY_LIMIT_MB);
-        requestBody.put("checker", "tokens");
-        requestBody.put("stop_on_failure", stopOnFailure);
-
-        ArrayNode testsArray = requestBody.putArray("tests");
-
-        for (TestCase testCase : testCases) {
-
-            ObjectNode test = testsArray.addObject();
-
-            test.put(
-                    "input",
-                    testCase.getInput() == null
-                            ? ""
-                            : testCase.getInput()
-            );
-
-            test.put(
-                    "expected_output",
-                    testCase.getExpectedOutput() == null
-                            ? ""
-                            : testCase.getExpectedOutput()
-            );
-
-            test.put(
-                    "hidden",
-                    Boolean.TRUE.equals(testCase.getHidden())
-            );
-        }
-
-        String jsonBody =
-                objectMapper.writeValueAsString(requestBody);
-
-        HttpRequest request =
-                HttpRequest.newBuilder()
-                        .uri(URI.create(API_URL))
-                        .timeout(Duration.ofSeconds(70))
-                        .header("Authorization", apiKey)
-                        .header("Content-Type", "application/json")
-                        .POST(
-                                HttpRequest.BodyPublishers.ofString(
-                                        jsonBody
-                                )
-                        )
-                        .build();
-
-        HttpResponse<String> response =
-                HTTP_CLIENT.send(
-                        request,
-                        HttpResponse.BodyHandlers.ofString()
+        ProcessBuilder processBuilder =
+                new ProcessBuilder(
+                        "docker",
+                        "run",
+                        "--rm",
+                        "--network",
+                        "none",
+                        "--memory",
+                        MEMORY_LIMIT,
+                        "--memory-swap",
+                        MEMORY_LIMIT,
+                        "--cpus",
+                        "1",
+                        "--pids-limit",
+                        "64",
+                        "--security-opt",
+                        "no-new-privileges",
+                        "--read-only",
+                        "-v",
+                        directory.toAbsolutePath()
+                                + ":/app",
+                        "-w",
+                        "/app",
+                        "--entrypoint",
+                        "sh",
+                        image,
+                        "-c",
+                        dockerCommand
                 );
 
-        if (response.statusCode() != 200) {
+        processBuilder.redirectErrorStream(false);
 
-            String message = response.body();
+        Process process =
+                processBuilder.start();
 
-            try {
-                JsonNode errorJson =
-                        objectMapper.readTree(response.body());
+        process.getOutputStream().close();
 
-                if (errorJson.has("error")) {
-                    message = errorJson.get("error").asText();
-                }
-            } catch (Exception ignored) {
-                // Keep the original response body.
-            }
-
-            throw new IllegalStateException(
-                    "OnlineCompiler API returned HTTP "
-                            + response.statusCode()
-                            + ": "
-                            + message
-            );
-        }
-
-        JsonNode result =
-                objectMapper.readTree(response.body());
-
-        if ("incomplete".equals(
-                result.path("verdict").asText()
-        )) {
-            throw new IllegalStateException(
-                    "OnlineCompiler could not start all tests. Please try again."
-            );
-        }
-
-        return result;
-    }
-
-    // =========================================================
-    // PARSE API TEST RESULT
-    // =========================================================
-
-    private ExecutionResult parseExecutionResult(
-            JsonNode item,
-            JsonNode response
-    ) {
-
-        String verdict =
-                item.path("verdict").asText("runtime_error");
-
-        if ("skipped".equals(verdict)) {
-            return new ExecutionResult(
-                    SubmissionStatus.RUNTIME_ERROR,
-                    "",
-                    "Test was skipped by the execution provider.",
-                    0L,
-                    0L,
-                    true
-            );
-        }
-
-        String output =
-                item.path("output").asText("");
-
-        String error =
-                item.path("error").asText("");
-
-        if ("compilation_error".equals(verdict)
-                && (error == null || error.isBlank())) {
-
-            error = response.path("compile_error").asText("");
-        }
-
-        SubmissionStatus status = switch (verdict) {
-
-            case "accepted" ->
-                    SubmissionStatus.ACCEPTED;
-
-            case "wrong_answer" ->
-                    SubmissionStatus.WRONG_ANSWER;
-
-            case "compilation_error" ->
-                    SubmissionStatus.COMPILATION_ERROR;
-
-            case "time_limit_exceeded" ->
-                    SubmissionStatus.TIME_LIMIT_EXCEEDED;
-
-            case "memory_limit_exceeded" ->
-                    SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
-
-            default ->
-                    SubmissionStatus.RUNTIME_ERROR;
-        };
-
-        if (status == SubmissionStatus.TIME_LIMIT_EXCEEDED
-                && (error == null || error.isBlank())) {
-
-            error = "Program execution exceeded "
-                    + TIME_LIMIT_SECONDS
-                    + " seconds.";
-        }
-
-        if (status == SubmissionStatus.MEMORY_LIMIT_EXCEEDED
-                && (error == null || error.isBlank())) {
-
-            error = "Memory limit of "
-                    + MEMORY_LIMIT_MB
-                    + " MB exceeded.";
-        }
-
-        if (status == SubmissionStatus.WRONG_ANSWER
-                && (error == null || error.isBlank())) {
-
-            error = "Expected output does not match actual output.";
-        }
-
-        if (status == SubmissionStatus.RUNTIME_ERROR
-                && (error == null || error.isBlank())) {
-
-            error = "Program terminated with a runtime error.";
-        }
-
-        if (status == SubmissionStatus.COMPILATION_ERROR
-                && (error == null || error.isBlank())) {
-
-            error = "Code compilation failed.";
-        }
+        boolean finished =
+                process.waitFor(
+                        DOCKER_OPERATION_TIMEOUT_SECONDS,
+                        TimeUnit.SECONDS
+                );
 
         long executionTime =
-                parseSecondsToMillis(
-                        item.path("time").asText("0")
+                System.currentTimeMillis()
+                        - start;
+
+        if (!finished) {
+
+            process.destroyForcibly();
+
+            return new DockerResult(
+                    -1,
+                    executionTime,
+                    true,
+                    "",
+                    "Docker execution timed out.",
+                    0L
+            );
+        }
+
+        String rawOutput =
+                readOutput(
+                        process.getInputStream()
+                );
+
+        String processError =
+                readOutput(
+                        process.getErrorStream()
+                );
+
+        int exitCode =
+                process.exitValue();
+
+        Path stderrPath =
+                directory.resolve(
+                        stderrFile
+                );
+
+        String fileError = "";
+
+        if (Files.exists(stderrPath)) {
+
+            try {
+
+                fileError =
+                        Files.readString(
+                                stderrPath,
+                                StandardCharsets.UTF_8
+                        );
+
+            } catch (Exception e) {
+
+                log.warn(
+                        "Unable to read stderr file",
+                        e
+                );
+            }
+        }
+
+        String combinedError =
+                combineErrors(
+                        processError,
+                        fileError
                 );
 
         long memoryUsed =
-                parseMemoryToMb(
-                        item.path("memory").asText("0")
+                extractMemoryUsage(
+                        rawOutput
                 );
 
-        return new ExecutionResult(
-                status,
-                output,
-                error,
+        String cleanedOutput =
+                removeMemoryMarker(
+                        rawOutput
+                );
+
+        boolean timedOut =
+                exitCode == 124;
+
+        return new DockerResult(
+                exitCode,
                 executionTime,
-                memoryUsed,
-                false
+                timedOut,
+                cleanedOutput.trim(),
+                combinedError.trim(),
+                memoryUsed
         );
     }
 
     // =========================================================
-    // LANGUAGE COMPILER MAPPING
+    // READ OUTPUT
     // =========================================================
 
-    private String getCompilerId(String language) {
+    private String readOutput(
+            InputStream inputStream
+    ) throws IOException {
 
-        if (language == null) {
-            return null;
-        }
+        try (InputStream stream =
+                     inputStream) {
 
-        return switch (language.trim().toLowerCase(Locale.ROOT)) {
-
-            case "java" ->
-                    "openjdk-25";
-
-            case "python" ->
-                    "python-3.14";
-
-            case "cpp", "c++" ->
-                    "g++-15";
-
-            case "javascript", "js", "node", "nodejs" ->
-                    "nodejs-24";
-
-            default ->
-                    null;
-        };
-    }
-
-    // =========================================================
-    // TIME AND MEMORY CONVERSION
-    // =========================================================
-
-    private long parseSecondsToMillis(String value) {
-
-        try {
-            return Math.max(
-                    0L,
-                    Math.round(Double.parseDouble(value) * 1000.0)
+            return new String(
+                    stream.readAllBytes(),
+                    StandardCharsets.UTF_8
             );
-        } catch (Exception e) {
-            return 0L;
         }
     }
 
-    private long parseMemoryToMb(String value) {
+    // =========================================================
+    // ERROR COMBINATION
+    // =========================================================
+
+    private String combineErrors(
+            String first,
+            String second
+    ) {
+
+        String a =
+                first == null
+                        ? ""
+                        : first.trim();
+
+        String b =
+                second == null
+                        ? ""
+                        : second.trim();
+
+        if (a.isBlank()) {
+            return b;
+        }
+
+        if (b.isBlank()) {
+            return a;
+        }
+
+        if (a.equals(b)) {
+            return a;
+        }
+
+        return a + "\n" + b;
+    }
+
+    // =========================================================
+    // BEST ERROR MESSAGE
+    // =========================================================
+
+    private String getBestErrorMessage(
+            DockerResult result
+    ) {
+
+        if (result == null) {
+
+            return "Unknown execution error.";
+        }
+
+        if (result.errorOutput() != null
+                && !result.errorOutput().isBlank()) {
+
+            return result.errorOutput().trim();
+        }
+
+        if (result.output() != null
+                && !result.output().isBlank()) {
+
+            return result.output().trim();
+        }
+
+        return "Unknown execution error.";
+    }
+
+    // =========================================================
+    // EXCEPTION MESSAGE
+    // =========================================================
+
+    private String getExceptionMessage(
+            Exception e
+    ) {
+
+        if (e == null) {
+            return "Unknown execution error.";
+        }
+
+        String message =
+                e.getMessage();
+
+        if (message == null
+                || message.isBlank()) {
+
+            return e.toString();
+        }
+
+        return message;
+    }
+
+    // =========================================================
+    // MEMORY ERROR
+    // =========================================================
+
+    private boolean containsMemoryError(
+            String output
+    ) {
+
+        if (output == null) {
+            return false;
+        }
+
+        String value =
+                output.toLowerCase();
+
+        return value.contains(
+                "outofmemoryerror"
+        )
+                || value.contains(
+                "java heap space"
+        )
+                || value.contains(
+                "memoryerror"
+        )
+                || value.contains(
+                "cannot allocate memory"
+        )
+                || value.contains(
+                "bad_alloc"
+        );
+    }
+
+    // =========================================================
+    // EXTRACT MEMORY
+    // =========================================================
+
+    private long extractMemoryUsage(
+            String output
+    ) {
+
+        if (output == null
+                || output.isBlank()) {
+
+            return 0L;
+        }
 
         try {
-            long memoryKb = Long.parseLong(value);
-            return Math.max(0L, memoryKb / 1024L);
+
+            int index =
+                    output.lastIndexOf(
+                            MEMORY_MARKER
+                    );
+
+            if (index == -1) {
+                return 0L;
+            }
+
+            String value =
+                    output.substring(
+                                    index
+                                            + MEMORY_MARKER.length()
+                            )
+                            .trim()
+                            .split("\\s+")[0];
+
+            long bytes =
+                    Long.parseLong(value);
+
+            return bytes /
+                    (1024L * 1024L);
+
         } catch (Exception e) {
+
             return 0L;
         }
     }
 
     // =========================================================
-    // OUTPUT NORMALIZATION
+    // REMOVE MEMORY MARKER
     // =========================================================
 
-    private String normalizeOutput(String output) {
+    private String removeMemoryMarker(
+            String output
+    ) {
+
+        if (output == null) {
+            return "";
+        }
+
+        int index =
+                output.lastIndexOf(
+                        MEMORY_MARKER
+                );
+
+        if (index == -1) {
+            return output;
+        }
+
+        return output
+                .substring(
+                        0,
+                        index
+                )
+                .trim();
+    }
+
+    // =========================================================
+    // NORMALIZE OUTPUT
+    // =========================================================
+
+    private String normalizeOutput(
+            String output
+    ) {
 
         if (output == null) {
             return "";
         }
 
         return output
-                .replace("\r\n", "\n")
-                .replace("\r", "\n")
+                .replace(
+                        "\r\n",
+                        "\n"
+                )
+                .replace(
+                        "\r",
+                        "\n"
+                )
                 .trim()
-                .replaceAll("\\s+", " ")
-                .replace("True", "true")
-                .replace("False", "false");
+                .replaceAll(
+                        "\\s+",
+                        " "
+                )
+                .replace(
+                        "True",
+                        "true"
+                )
+                .replace(
+                        "False",
+                        "false"
+                );
     }
 
     // =========================================================
-    // NORMAL SUBMISSION UPDATE
+    // UPDATE NORMAL SUBMISSION
     // =========================================================
 
     private void updateSubmission(
@@ -1065,8 +2272,20 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
     ) {
 
         submission.setStatus(status);
-        submission.setExecutionTime(Math.max(0L, executionTime));
-        submission.setMemoryUsed(Math.max(0L, memoryUsed));
+
+        submission.setExecutionTime(
+                Math.max(
+                        executionTime,
+                        0L
+                )
+        );
+
+        submission.setMemoryUsed(
+                Math.max(
+                        memoryUsed,
+                        0L
+                )
+        );
 
         if (submission.getTotalTestCases() == null) {
             submission.setTotalTestCases(0);
@@ -1080,29 +2299,13 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
             submission.setFailedTestCases(0);
         }
 
-        submissionRepository.save(submission);
-    }
-
-    private Submission failSubmission(
-            Submission submission,
-            SubmissionStatus status,
-            String message
-    ) {
-
-        submission.setErrorMessage(message);
-
-        updateSubmission(
-                submission,
-                status,
-                0L,
-                0L
+        submissionRepository.save(
+                submission
         );
-
-        return submission;
     }
 
     // =========================================================
-    // CONTEST SUBMISSION UPDATE
+    // UPDATE CONTEST SUBMISSION
     // =========================================================
 
     private void updateContestSubmission(
@@ -1113,8 +2316,20 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
     ) {
 
         submission.setStatus(status);
-        submission.setExecutionTime(Math.max(0L, executionTime));
-        submission.setMemoryUsed(Math.max(0L, memoryUsed));
+
+        submission.setExecutionTime(
+                Math.max(
+                        executionTime,
+                        0L
+                )
+        );
+
+        submission.setMemoryUsed(
+                Math.max(
+                        memoryUsed,
+                        0L
+                )
+        );
 
         if (submission.getTotalTestCases() == null) {
             submission.setTotalTestCases(0);
@@ -1128,25 +2343,9 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
             submission.setFailedTestCases(0);
         }
 
-        contestSubmissionRepository.save(submission);
-    }
-
-    private ContestSubmission failContestSubmission(
-            ContestSubmission submission,
-            SubmissionStatus status,
-            String message
-    ) {
-
-        submission.setErrorMessage(message);
-
-        updateContestSubmission(
-                submission,
-                status,
-                0L,
-                0L
+        contestSubmissionRepository.save(
+                submission
         );
-
-        return submission;
     }
 
     // =========================================================
@@ -1155,7 +2354,7 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
 
     private RunSampleResponse buildErrorSampleResponse(
             SubmissionStatus status,
-            String message
+            String errorMessage
     ) {
 
         return RunSampleResponse.builder()
@@ -1165,8 +2364,10 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
                 .failedTestCases(0)
                 .executionTime(0L)
                 .memoryUsed(0L)
-                .errorMessage(message)
-                .testCases(new ArrayList<>())
+                .errorMessage(errorMessage)
+                .testCases(
+                        new ArrayList<>()
+                )
                 .build();
     }
 
@@ -1178,30 +2379,32 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
             List<SampleTestCaseResultResponse> results
     ) {
 
-        for (SampleTestCaseResultResponse result : results) {
+        for (SampleTestCaseResultResponse result :
+                results) {
+
             if (result.getStatus()
                     == SubmissionStatus.TIME_LIMIT_EXCEEDED) {
+
                 return SubmissionStatus.TIME_LIMIT_EXCEEDED;
             }
         }
 
-        for (SampleTestCaseResultResponse result : results) {
+        for (SampleTestCaseResultResponse result :
+                results) {
+
             if (result.getStatus()
                     == SubmissionStatus.MEMORY_LIMIT_EXCEEDED) {
+
                 return SubmissionStatus.MEMORY_LIMIT_EXCEEDED;
             }
         }
 
-        for (SampleTestCaseResultResponse result : results) {
-            if (result.getStatus()
-                    == SubmissionStatus.COMPILATION_ERROR) {
-                return SubmissionStatus.COMPILATION_ERROR;
-            }
-        }
+        for (SampleTestCaseResultResponse result :
+                results) {
 
-        for (SampleTestCaseResultResponse result : results) {
             if (result.getStatus()
                     == SubmissionStatus.RUNTIME_ERROR) {
+
                 return SubmissionStatus.RUNTIME_ERROR;
             }
         }
@@ -1209,13 +2412,19 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
         return SubmissionStatus.WRONG_ANSWER;
     }
 
+    // =========================================================
+    // FINAL SAMPLE ERROR
+    // =========================================================
+
     private String determineFinalErrorMessage(
             List<SampleTestCaseResultResponse> results
     ) {
 
-        for (SampleTestCaseResultResponse result : results) {
-            if (result.getStatus()
-                    != SubmissionStatus.ACCEPTED) {
+        for (SampleTestCaseResultResponse result :
+                results) {
+
+            if (result.getErrorMessage() != null
+                    && !result.getErrorMessage().isBlank()) {
 
                 return result.getErrorMessage();
             }
@@ -1225,21 +2434,58 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
     }
 
     // =========================================================
-    // EXCEPTION MESSAGE
+    // DELETE TEMP DIRECTORY
     // =========================================================
 
-    private String getExceptionMessage(Exception e) {
+    private void deleteDirectory(
+            Path directory
+    ) {
 
-        if (e == null) {
-            return "Unknown execution error.";
+        try {
+
+            if (directory == null
+                    || !Files.exists(directory)) {
+
+                return;
+            }
+
+            try (var paths =
+                         Files.walk(directory)) {
+
+                paths
+                        .sorted(
+                                Comparator.reverseOrder()
+                        )
+                        .forEach(
+                                path -> {
+
+                                    try {
+
+                                        Files.deleteIfExists(
+                                                path
+                                        );
+
+                                    } catch (IOException ignored) {
+                                    }
+                                }
+                        );
+            }
+
+        } catch (IOException ignored) {
         }
+    }
 
-        String message = e.getMessage();
+    // =========================================================
+    // DOCKER RESULT
+    // =========================================================
 
-        if (message == null || message.isBlank()) {
-            return e.toString();
-        }
-
-        return message;
+    private record DockerResult(
+            int exitCode,
+            long executionTime,
+            boolean timedOut,
+            String output,
+            String errorOutput,
+            long memoryUsed
+    ) {
     }
 }
