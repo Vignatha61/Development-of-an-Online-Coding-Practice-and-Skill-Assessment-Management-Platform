@@ -1,6 +1,5 @@
 
 package com.codingchallenge.service.impl;
-
 import com.codingchallenge.dto.response.RunSampleResponse;
 import com.codingchallenge.dto.response.SampleTestCaseResultResponse;
 import com.codingchallenge.entity.ContestSubmission;
