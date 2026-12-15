@@ -22,32 +22,23 @@ public class OnlineCompilerService {
             "https://api.onlinecompiler.io/api/run-code-sync/";
 
     private static final int TIME_LIMIT_SECONDS = 5;
-
     private static final int MEMORY_LIMIT_MB = 512;
 
-    private final ObjectMapper objectMapper;
+    // Create ObjectMapper directly.
+    // No Spring ObjectMapper bean is required.
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final HttpClient httpClient;
 
     @Value("${ONLINECOMPILER_API_KEY:}")
     private String apiKey;
 
-    public OnlineCompilerService(ObjectMapper objectMapper) {
-        this.objectMapper = objectMapper;
-
+    public OnlineCompilerService() {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
     }
 
-    /**
-     * Executes source code using OnlineCompiler.io.
-     *
-     * @param language  Programming language
-     * @param sourceCode Submitted source code
-     * @param input     Standard input for the program
-     * @return Execution result
-     */
     public ExecutionResult runCode(
             String language,
             String sourceCode,
@@ -160,10 +151,6 @@ public class OnlineCompilerService {
         }
     }
 
-    /**
-     * Converts the platform's language names into
-     * OnlineCompiler compiler identifiers.
-     */
     private String getCompilerId(String language) {
 
         return switch (language.trim().toLowerCase()) {
@@ -209,9 +196,6 @@ public class OnlineCompilerService {
                 : value.asInt();
     }
 
-    /**
-     * Result returned by OnlineCompiler.io.
-     */
     public record ExecutionResult(
             String output,
             String error,
@@ -224,9 +208,6 @@ public class OnlineCompilerService {
     ) {
     }
 
-    /**
-     * Exception raised when the external compiler fails.
-     */
     public static class OnlineCompilerException
             extends RuntimeException {
 
