@@ -74,14 +74,10 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
             submission.setTotalTestCases(cases.size());
 
             if (cases.isEmpty()) {
-                updateSubmission(
-                        submission,
-                        SubmissionStatus.ACCEPTED,
-                        0L,
-                        0L
-                );
-                return submission;
-            }
+    throw new IllegalStateException(
+            "No test cases are configured for this problem."
+    );
+}
 
             OnlineCompilerService.BatchExecutionResult batch =
                     onlineCompilerService.runTests(
