@@ -82,142 +82,89 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
     // NORMAL SUBMISSION
     // =========================================================
 
-    @Override
-    public Submission executeSubmission(
-            Submission submission
-    ) {
+   
+@Override
+public Submission executeSubmission(Submission submission) {
 
-        submission.setStatus(
-                SubmissionStatus.RUNNING
+    submission.setStatus(SubmissionStatus.RUNNING);
+    submission.setErrorMessage(null);
+    submission.setExecutionTime(0L);
+    submission.setMemoryUsed(0L);
+    submission.setTotalTestCases(0);
+    submission.setPassedTestCases(0);
+    submission.setFailedTestCases(0);
+
+    submissionRepository.save(submission);
+
+    if (submission.getId() != null) {
+        submissionResultRepository.deleteBySubmissionId(
+                submission.getId()
         );
+    }
 
-        submission.setErrorMessage(null);
+    try {
+        if (submission.getLanguage() == null
+                || submission.getLanguage().isBlank()) {
 
-        submission.setExecutionTime(0L);
-
-        submission.setMemoryUsed(0L);
-
-        submission.setTotalTestCases(0);
-
-        submission.setPassedTestCases(0);
-
-        submission.setFailedTestCases(0);
-
-        submissionRepository.save(submission);
-
-        if (submission.getId() != null) {
-
-            submissionResultRepository
-                    .deleteBySubmissionId(
-                            submission.getId()
-                    );
-        }
-
-        try {
-
-            if (submission.getLanguage() == null
-                    || submission.getLanguage().isBlank()) {
-
-                submission.setErrorMessage(
-                        "Programming language was not provided."
-                );
-
-                updateSubmission(
-                        submission,
-                        SubmissionStatus.COMPILATION_ERROR,
-                        0L,
-                        0L
-                );
-
-                return submission;
-            }
-
-            if (submission.getSourceCode() == null
-                    || submission.getSourceCode().isBlank()) {
-
-                submission.setErrorMessage(
-                        "Source code is required."
-                );
-
-                updateSubmission(
-                        submission,
-                        SubmissionStatus.COMPILATION_ERROR,
-                        0L,
-                        0L
-                );
-
-                return submission;
-            }
-
-            String language =
-                    submission.getLanguage()
-                            .trim()
-                            .toLowerCase();
-
-            switch (language) {
-
-                case "java" ->
-                        executeJava(submission);
-
-                case "python" ->
-                        executePython(submission);
-
-                case "cpp",
-                     "c++" ->
-                        executeCpp(submission);
-
-                case "javascript",
-                     "js",
-                     "node",
-                     "nodejs" ->
-                        executeJavaScript(submission);
-
-                default -> {
-
-                    submission.setErrorMessage(
-                            "Unsupported programming language: "
-                                    + submission.getLanguage()
-                    );
-
-                    updateSubmission(
-                            submission,
-                            SubmissionStatus.COMPILATION_ERROR,
-                            0L,
-                            0L
-                    );
-                }
-            }
-
-        } catch (Exception e) {
-
-            log.error(
-                    "Code execution failed for submission {}",
-                    submission.getId(),
-                    e
+            submission.setErrorMessage(
+                    "Programming language was not provided."
             );
-
-            String error =
-                    getExceptionMessage(e);
-
-            submission.setErrorMessage(error);
 
             updateSubmission(
                     submission,
-                    SubmissionStatus.RUNTIME_ERROR,
-                    submission.getExecutionTime() == null
-                            ? 0L
-                            : submission.getExecutionTime(),
-                    submission.getMemoryUsed() == null
-                            ? 0L
-                            : submission.getMemoryUsed()
+                    SubmissionStatus.COMPILATION_ERROR,
+                    0L,
+                    0L
             );
+
+            return submission;
         }
 
-        return submissionRepository
-                .findById(submission.getId())
-                .orElse(submission);
+        if (submission.getSourceCode() == null
+                || submission.getSourceCode().isBlank()) {
+
+            submission.setErrorMessage(
+                    "Source code is required."
+            );
+
+            updateSubmission(
+                    submission,
+                    SubmissionStatus.COMPILATION_ERROR,
+                    0L,
+                    0L
+            );
+
+            return submission;
+        }
+
+        executeSubmissionWithOnlineCompiler(submission);
+
+    } catch (Exception e) {
+
+        log.error(
+                "OnlineCompiler execution failed for submission {}",
+                submission.getId(),
+                e
+        );
+
+        submission.setErrorMessage(getExceptionMessage(e));
+
+        updateSubmission(
+                submission,
+                SubmissionStatus.RUNTIME_ERROR,
+                submission.getExecutionTime() == null
+                        ? 0L
+                        : submission.getExecutionTime(),
+                submission.getMemoryUsed() == null
+                        ? 0L
+                        : submission.getMemoryUsed()
+        );
     }
 
+    return submissionRepository
+            .findById(submission.getId())
+            .orElse(submission);
+}
     // =========================================================
     // CONTEST SUBMISSION
     // =========================================================
