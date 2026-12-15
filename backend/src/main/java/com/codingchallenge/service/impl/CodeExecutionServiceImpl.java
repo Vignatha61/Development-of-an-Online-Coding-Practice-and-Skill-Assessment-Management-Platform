@@ -76,6 +76,8 @@ public class CodeExecutionServiceImpl implements CodeExecutionService {
 
     private final SubmissionResultRepository submissionResultRepository;
 
+    private final OnlineCompilerService onlineCompilerService;
+
     // =========================================================
     // NORMAL SUBMISSION
     // =========================================================
